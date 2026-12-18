@@ -51,7 +51,7 @@
 روی سرور مجازی (ترجیحاً Ubuntu 22.04/24.04 یا Debian 12) با کاربر `root`:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install.sh)
 ```
 
 اسکریپت به‌طور خودکار:
@@ -98,7 +98,7 @@ ufw allow 443/tcp      # پورت پیش‌فرض REALITY روی نودها
 3. پنجره **«دستور نصب»** باز می‌شود؛ دستور یک‌خطی را کپی کنید:
 
 ```bash
-bash <(curl -fsSL 'https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install-node.sh') --panel 'http://PANEL_IP:2095' --token 'NODE_TOKEN'
+bash <(curl -fsSL 'https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install-node.sh') --panel 'http://PANEL_IP:2095' --token 'NODE_TOKEN'
 ```
 
 4. این دستور را روی **سرور نود** (کاربر root) اجرا کنید. اسکریپت `speedvpn-node` و `Xray-core` را نصب می‌کند و نود را به پنل وصل می‌کند.
@@ -165,13 +165,13 @@ cp /var/opt/speedvpn/state.json /root/speedvpn-backup-$(date +%F).json
 
 ```bash
 # به‌روزرسانی پنل (اجرای دوباره اسکریپت نصب)
-bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install.sh)
 
 # حذف پنل (داده‌ها می‌ماند)
-bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install.sh) --uninstall
+bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install.sh) --uninstall
 
 # حذف نود (روی سرور نود)
-bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install-node.sh) --uninstall
+bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install-node.sh) --uninstall
 ```
 
 ## 🛠️ ساخت از سورس
@@ -179,7 +179,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/
 پیش‌نیاز: Go 1.24 یا بالاتر (فقط کتابخانه استاندارد — هیچ وابستگی خارجی ندارد).
 
 ```bash
-git clone https://github.com/behnammasoomi/SpeedVPN.git
+git clone https://github.com/behnammasoomi/speedvpn-panel.git
 cd SpeedVPN
 
 # بیلد پنل (لینوکس amd64؛ برای ویندوز GOOS را حذف کنید)

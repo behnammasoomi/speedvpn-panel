@@ -114,7 +114,7 @@ type Store struct {
 	st   *State
 }
 
-const defaultNodeScriptURL = "https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install-node.sh"
+const defaultNodeScriptURL = "https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install-node.sh"
 
 func defaultSettings() Settings {
 	return Settings{

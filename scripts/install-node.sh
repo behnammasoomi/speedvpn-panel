@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SpeedVPN Node installer
 # Called from the panel (one-line command shown after adding a node), or manually:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install-node.sh) --panel http://PANEL_IP:2095 --token NODE_TOKEN
+#   bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install-node.sh) --panel http://PANEL_IP:2095 --token NODE_TOKEN
 set -euo pipefail
 
-REPO="${SPEEDVPN_REPO:-behnammasoomi/SpeedVPN}"
+REPO="${SPEEDVPN_REPO:-behnammasoomi/speedvpn-panel}"
 PANEL_URL="${PANEL_URL:-}"
 NODE_TOKEN="${NODE_TOKEN:-}"
 XRAY_UNIT="xray"

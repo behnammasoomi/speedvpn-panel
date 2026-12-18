@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SpeedVPN Panel installer / updater
-# Usage: bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/SpeedVPN/main/scripts/install.sh)
+# Usage: bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install.sh)
 # Flags: --port PORT (default 2095), --uninstall, --version vX.Y.Z
 set -euo pipefail
 
-REPO="${SPEEDVPN_REPO:-behnammasoomi/SpeedVPN}"
+REPO="${SPEEDVPN_REPO:-behnammasoomi/speedvpn-panel}"
 APP="speedvpn-panel"
 BIN="/usr/local/bin/speedvpn-panel"
 DATA_DIR="/var/opt/speedvpn"
