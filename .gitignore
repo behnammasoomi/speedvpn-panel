@@ -1,0 +1,23 @@
+# build output
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+
+# runtime data
+/data/
+*.json.tmp
+*.db
+*.sqlite
+
+# env / secrets
+.env
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
