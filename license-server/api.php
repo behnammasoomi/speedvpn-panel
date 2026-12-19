@@ -615,6 +615,8 @@ function sv_admin_data(): void
             'activations' => (int)($lic['activations'] ?? 0),
             'released_from' => (string)($lic['released_from'] ?? ''),
             'released_at' => (int)($lic['released_at'] ?? 0),
+            'user_limit' => (int)($lic['user_limit'] ?? 0),
+            'auto_renew' => !empty($lic['auto_renew']),
             'install' => $inst,
         ];
         $licensesOut[] = $licOut;
@@ -659,6 +661,7 @@ function sv_admin_data(): void
                 'state' => sv_license_state($lic, $now),
                 'expires_at' => (int)($lic['expires_at'] ?? 0),
                 'bound_ip' => (string)($lic['bound_ip'] ?? ''),
+                'user_limit' => (int)($lic['user_limit'] ?? 0),
             ] : null,
         ];
         $stats['installs_total']++;
