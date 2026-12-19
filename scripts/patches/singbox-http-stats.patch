@@ -1,0 +1,134 @@
+diff --git a/experimental/v2rayapi/server.go b/experimental/v2rayapi/server.go
+index d3cdb4b..8f2e94d 100644
+--- a/experimental/v2rayapi/server.go
++++ b/experimental/v2rayapi/server.go
+@@ -1,7 +1,7 @@
+ package v2rayapi
+ 
+ import (
+-	"errors"
++	"encoding/json"
+ 	"net"
+ 	"net/http"
+ 
+@@ -10,11 +10,6 @@ import (
+ 	"github.com/sagernet/sing-box/log"
+ 	"github.com/sagernet/sing-box/option"
+ 	"github.com/sagernet/sing/common"
+-	M "github.com/sagernet/sing/common/metadata"
+-	N "github.com/sagernet/sing/common/network"
+-
+-	"google.golang.org/grpc"
+-	"google.golang.org/grpc/credentials/insecure"
+ )
+ 
+ func init() {
+@@ -23,48 +18,63 @@ func init() {
+ 
+ var _ adapter.V2RayServer = (*Server)(nil)
+ 
++// Server exposes sing-box traffic counters as plain HTTP JSON
++// (SpeedVPN patch): GET /stats?reset=1 returns {"stat":[{"name":..,"value":..}]}.
++// This replaces the gRPC listener so lightweight agents can poll it without gRPC.
+ type Server struct {
+ 	logger       log.Logger
+ 	listen       string
+-	grpcServer   *grpc.Server
+ 	statsService *StatsService
+ }
+ 
+ func NewServer(logger log.Logger, options option.V2RayAPIOptions) (adapter.V2RayServer, error) {
+-	grpcServer := grpc.NewServer(grpc.Creds(insecure.NewCredentials()))
+ 	statsService := NewStatsService(common.PtrValueOrDefault(options.Stats))
+-	if statsService != nil {
+-		RegisterStatsServiceServer(grpcServer, statsService)
+-	}
+-	server := &Server{
++	return &Server{
+ 		logger:       logger,
+ 		listen:       options.Listen,
+-		grpcServer:   grpcServer,
+ 		statsService: statsService,
+-	}
+-	return server, nil
++	}, nil
+ }
+ 
+ func (s *Server) Name() string {
+-	return "v2ray server"
++	return "speedvpn stats server"
+ }
+ 
+ func (s *Server) Start(stage adapter.StartStage, scope *adapter.Scope) error {
+ 	switch stage {
+ 	case adapter.StartStateInitialize:
+-		scope.Add(func() error {
+-			s.grpcServer.Stop()
+-			return nil
+-		})
++		scope.Add(func() error { return nil })
+ 	case adapter.StartStatePostStart:
+-		listener, err := net.Listen(M.NetworkFromNetAddr(N.NetworkTCP, M.ParseSocksaddr(s.listen).Addr), s.listen)
++		if s.listen == "" {
++			return nil
++		}
++		listener, err := net.Listen("tcp", s.listen)
+ 		if err != nil {
+ 			return err
+ 		}
+-		s.logger.Info("grpc server started at ", listener.Addr())
++		mux := http.NewServeMux()
++		mux.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
++			reset := r.URL.Query().Get("reset") == "1" || r.URL.Query().Get("reset") == "true"
++			resp := struct {
++				Stat []*Stat `json:"stat"`
++			}{Stat: []*Stat{}}
++			if s.statsService != nil {
++				resp.Stat = s.statsService.SpeedVPNSnapshot(reset)
++			}
++			w.Header().Set("Content-Type", "application/json")
++			_ = json.NewEncoder(w).Encode(resp)
++		})
++		mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
++			_, _ = w.Write([]byte("ok"))
++		})
++		server := &http.Server{Handler: mux}
++		s.logger.Info("speedvpn stats server started at ", listener.Addr())
++		scope.Add(func() error {
++			_ = server.Close()
++			return nil
++		})
+ 		go func() {
+-			err = s.grpcServer.Serve(listener)
+-			if err != nil && !errors.Is(err, http.ErrServerClosed) {
++			if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
+ 				s.logger.Error(err)
+ 			}
+ 		}()
+diff --git a/experimental/v2rayapi/stats.go b/experimental/v2rayapi/stats.go
+index 6f38fdd..4e19294 100644
+--- a/experimental/v2rayapi/stats.go
++++ b/experimental/v2rayapi/stats.go
+@@ -246,6 +246,22 @@ func (s *StatsService) QueryStats(ctx context.Context, request *QueryStatsReques
+ 	return &response, nil
+ }
+ 
++// SpeedVPNSnapshot returns every counter, optionally resetting them to zero.
++func (s *StatsService) SpeedVPNSnapshot(reset bool) []*Stat {
++	s.access.Lock()
++	defer s.access.Unlock()
++	out := make([]*Stat, 0, len(s.counters))
++	for name, counter := range s.counters {
++		var value int64
++		if reset {
++			value = counter.Swap(0)
++		} else {
++			value = counter.Load()
++		}
++		out = append(out, &Stat{Name: name, Value: value})
++	}
++	return out
++}
+ func (s *StatsService) GetSysStats(ctx context.Context, request *SysStatsRequest) (*SysStatsResponse, error) {
+ 	var rtm runtime.MemStats
+ 	runtime.ReadMemStats(&rtm)

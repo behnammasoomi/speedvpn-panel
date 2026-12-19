@@ -29,7 +29,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Build binaries
+      - name: Build panel and node agent
         env:
           GOOS: linux
           GOARCH: ${{ matrix.goarch }}
@@ -39,7 +39,22 @@ jobs:
           mkdir -p dist
           go build -trimpath -ldflags "-s -w" -o dist/speedvpn-panel-linux-${{ matrix.arch }} ./cmd/panel
           go build -trimpath -ldflags "-s -w" -o dist/speedvpn-node-linux-${{ matrix.arch }} ./cmd/node
-          ls -la dist
+      - name: Build SpeedVPN sing-box (HTTP stats patch)
+        env:
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+          CGO_ENABLED: '0'
+        run: |
+          git clone --depth 1 --branch v1.14.10 https://github.com/SagerNet/sing-box.git sing-box-src
+          cd sing-box-src
+          git apply ../scripts/patches/singbox-http-stats.patch
+          go build -tags "with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale,with_openvpn,with_openconnect,http2legacy,with_v2ray_api" \
+            -trimpath \
+            -ldflags "-s -w -X github.com/sagernet/sing-box/constant.Version=1.14.10-speedvpn" \
+            -o ../dist/speedvpn-sing-box-linux-${{ matrix.arch }} ./cmd/sing-box
+      - name: List artifacts
+        run: ls -la dist
       - uses: actions/upload-artifact@v4
         with:
           name: bins-${{ matrix.arch }}

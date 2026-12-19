@@ -1,161 +1,256 @@
 # <img src="assets/icon.svg" width="42" align="center" alt=""> SpeedVPN Panel
 
-**پنل مدیریت اکانت‌های VPN** — یک پنل سبک، متن‌باز و بدون هیچ محدودیتی (نه سقف کاربر، نه سقف نود) برای فروش و مدیریت اکانت‌های VLESS + REALITY روی سرورهای مجازی لینوکسی.
+**پنل مدیریت اکانت و اشتراک VPN** — یک پنل متن‌باز، سبک و بدون هیچ محدودیتی (نه سقف کاربر، نه سقف نود) با لایسنس GPL-3.0 که از **۲۲ پروتکل** پشتیبانی می‌کند: از VLESS + REALITY و VMess و Trojan و Shadowsocks تا Hysteria/Hysteria2، TUIC، NaiveProxy، ShadowTLS، AnyTLS، Mieru، Snell، MTProxy، SSH، TrustTunnel، Sudoku، SOCKS، HTTP، WireGuard، Tailscale، OpenVPN و OpenConnect.
 
-الهام‌گرفته از معماری پنل‌های مدرن (پنل + نود): یک باینری Go روی سرور پنل، و روی هر سرور دیگر فقط یک عامل سبک که Xray-core را مدیریت می‌کند. کد کامل در همین ریپو است، با لایسنس GPL-3.0.
+معماری مثل پنل‌های مدرن است: **یک باینری پنل** روی سرور کنترل + **یک عامل سبک (speedvpn-node)** روی هر سرور نود. کل کد در همین ریپو است.
 
-> ⚠️ **یادآوری مهم:** این پروژه از صفر نوشته شده و کد بسته `nx-panel` نیست. پنل NX متن‌باز نیست و لایسنس اختصاصی دارد؛ SpeedVPN یک جایگزین متن‌باز و بدون محدودیت با معماری مشابه است.
+> ⚠️ **اصالت پروژه:** SpeedVPN از صفر و مستقل نوشته شده و کد بسته یا کپی‌شده `nx-panel` نیست. NX Panel متن‌باز نیست و لایسنس اختصاصی دارد؛ SpeedVPN یک جایگزین متن‌باز با امکانات مشابه است. هیچ محدودیت لایسنس، سقف کاربر یا سقف نود وجود ندارد.
 
 ---
 
 ## ✨ امکانات
 
-- **نصب یک‌خطی** روی سرور مجازی (Ubuntu/Debian/CentOS/Alpine با systemd) — پنل و نود
-- **ویزارد راه‌اندازی اولیه** با توکن یک‌بارمصرف (مثل NX): تا قبل از ساخت مدیر اصلی، هیچ چیز در دسترس نیست
-- **مدیریت کاربران**: نام، یادداشت، حجم مجاز (GB)، تاریخ انقضا (روز)، فعال/غیرفعال، ریست مصرف، تغییر UUID
-- **لینک اشتراک برای هر کاربر** با فرمت‌های خودکار:
-  - `Base64` (v2rayN و بیشتر کلاینت‌ها)
-  - لینک‌های خام `vless://`
-  - **Clash / Mihomo** YAML
-  - **sing-box** JSON
-  - تشخیص خودکار فرمت از روی User-Agent کلاینت + پارامتر `?format=`
-- **هدرهای استاندارد اشتراک**: `Subscription-Userinfo` (حجم مصرفی/سقف/انقضا)، `Profile-Title`، `Profile-Update-Interval`
-- **مدیریت نودها**: افزودن سرور با IP/دامنه، پورت و SNI، تولید خودکار کلیدهای REALITY (X25519) و Short ID، دستور نصب یک‌خطی برای هر نود
-- **پنل + نود**: نودها با توکن اختصاصی به پنل وصل می‌شوند، کانفیگ را می‌گیرند، خودکار اعمال می‌کنند و وضعیت آنلاین/آفلاین و ترافیک مصرفی‌شان نمایش داده می‌شود
-- **حسابداری ترافیک** به تفکیک کاربر و نود (از Stats API داخلی Xray-core)
-- **اعمال خودکار محدودیت‌ها**: کاربر منقضی‌شده، غیرفعال یا تمام‌حجم‌شده خودکار از کانفیگ نودها حذف می‌شود
-- **داشبورد فارسی RTL** با آمار لحظه‌ای، کاربران پرمصرف و وضعیت نودها
-- **بدون محدودیت**: تعداد کاربر، تعداد نود، پروتکل و امکانات هیچ سقفی ندارند
-- **تک‌فایل و بدون وابستگی خارجی**: پنل فقط یک باینری با UI جاسازی‌شده و فایل `state.json` است
+- **رابط دو زبانه**: پیش‌فرض **انگلیسی (LTR)** و امکان تغییر به **فارسی (RTL)** با یک کلیک از بالای صفحه (زبان پیش‌فرض در تنظیمات هم قابل تغییر است).
+- **نصب یک‌خطی** پنل و نود روی Ubuntu/Debian/CentOS/Alpine (systemd) — معماری‌های `amd64`، `arm64` و `armv7`.
+- **داشبورد مدیریتی**: کاربران کل/فعال/آنلاین، نودهای آنلاین، اینباندهای فعال، قالب‌ها و گواهی‌نامه‌ها، ترافیک کل، وضعیت سلامت سرویس‌ها، جدول نودها، کاربران پرمصرف/اخیر و فعالیت‌های اخیر.
+- **مدیریت نودها**: افزودن سرور با IP/دامنه، پورت و SNI، تولید خودکار کلیدهای REALITY، اینباند پیش‌فرض VLESS+REALITY، دستور نصب یک‌خطی، تغییر توکن، ریست ترافیک و حذف نود.
+- **اینباندها (Inbounds)**: ساخت/ویرایش/حذف برای همه ۲۲ پروتکل با فرم پویا بر اساس پروتکل، ترنسپورت و امنیت؛ کلید/گواهی خودکار؛ چرخش کلید‌ها؛ تشخیص تداخل پورت TCP/UDP.
+- **تونل‌ها (Tunnels)**: پورت‌فورواردینگ TCP/UDP/هر دو از نود رله به هاست و پورت مقصد؛ قابل مدیریت از پنل و اجرا توسط عامل نود.
+- **کاربران**: ساخت/ویرایش/حذف، یادداشت، حجم مجاز، تاریخ انقضا، پلن، فعال/غیرفعال، ریست مصرف، ابطال/چرخش UUID (Revoke) و لینک اشتراک.
+- **اشتراک (Subscription)**: خروجی با فرمت‌های `links`، `base64`، `clash` (Clash/Mihomo)، `singbox`، `xray`، `wireguard` و `openvpn`؛ تشخیص خودکار از روی User-Agent یا `?format=`؛ هدرهای `Subscription-Userinfo`، `Profile-Title` و `Profile-Update-Interval`.
+- **پلن‌ها (Plans)**: حجم، مدت اعتبار (روز)، قیمت و توضیحات؛ اعمال خودکار روی کاربر.
+- **گواهی‌نامه‌ها**: ساخت self-signed خودکار (ECDSA P-256، ۱۸۰ روز) در زمان ساخت اینباند، ساخت دستی self-signed، ایمپورت PEM/کلید و حذف.
+- **قالب‌ها (Templates)**: ۲۸ قالب آماده برای همه پروتکل‌ها + قالب‌های سفارشی؛ اعمال یک‌کلیکی روی هر نود با پورت/نام دلخواه.
+- **سرویس‌ها (Services)**: نمایش وضعیت unitهای systemd روی هر نود، نسخه هسته‌ها، باینری‌های نصب‌شده، CPU/RAM/Disk/Load/Uptime، لیست اینباندهای هر نود و خطای سرویس‌ها.
+- **دسترسی (Access)**:
+  - نقش‌ها: `owner` (مالک)، `admin` (نویسنده) و `viewer` (فقط خواندن)
+  - ورود دو مرحله‌ای **TOTP** (RFC 6238، سازگار با Google Authenticator و برنامه‌های مشابه)
+  - توکن‌های API با اسکوپ `read`/`write` و احراز هویت `Authorization: Bearer <token>`
+  - لاگ فعالیت‌ها (Audit log)
+  - تغییر رمز عبور
+- **تنظیمات**: آدرس پایه پنل، عنوان اشتراک، بازه به‌روزرسانی، فرمت پیش‌فرض اشتراک، آدرس اسکریپت نود، بازه اسنپ‌شات و زبان پیش‌فرض.
+- **حسابداری ترافیک** به تفکیک کاربر برای sing-box، Xray، WireGuard و SSH؛ اعمال خودکار محدودیت‌ها (کاربر غیرفعال/منقضی/تمام‌حجم از کانفیگ نودها حذف می‌شود و اشتراکش `403` می‌دهد).
+- **بدون محدودیت تعداد کاربر/نود** و بدون وابستگی خارجی در باینری پنل (فقط `state.json`).
+
+## 🧩 پروتکل‌ها و موتورها
+
+| پروتکل | موتور روی نود | ترنسپورت / امنیت | حساب ترافیک |
+|---|---|---|---|
+| VLESS | sing-box (و Xray برای `xhttp` یا VLESS Encryption) | tcp/ws/grpc/httpupgrade/http/quic/xhttp — reality/tls/none | ✅ |
+| VMess | sing-box (و Xray برای xhttp) | tcp/ws/grpc/httpupgrade/http/quic/xhttp — none/tls | ✅ |
+| Trojan | sing-box (و Xray برای xhttp) | tcp/ws/grpc/httpupgrade/xhttp — tls/reality | ✅ |
+| Shadowsocks | sing-box (و Xray برای xhttp) | tcp — none (متدهای 2022 و کلاسیک) | ✅ |
+| Hysteria | sing-box | udp — tls | ✅ |
+| Hysteria2 | sing-box | udp — tls (+ obfs salamander) | ✅ |
+| TUIC | sing-box | udp — tls | ✅ |
+| NaiveProxy | sing-box | tcp — tls | ✅ |
+| ShadowTLS | sing-box | tcp (ShadowTLS v3 + Shadowsocks داخلی) | ✅ |
+| AnyTLS | sing-box | tcp — tls | ✅ |
+| Mieru | mita (Mieru) | tcp/udp/both | ❌ (اشتراکی/بدون شمارش) |
+| Snell | sing-box | tcp — v4/v5/v6 | ✅ (کلید مشترک) |
+| MTProxy | mtg | tcp — Telegram | ❌ (کلید مشترک) |
+| SSH | سرور SSH داخلی عامل نود | tcp — پسورد کاربر (ssh -D) | ✅ |
+| TrustTunnel | trusttunnel_endpoint | tcp/udp — tls | ❌ |
+| Sudoku | sing-box-extended | tcp — کلید مشترک | ❌ (کلید مشترک) |
+| SOCKS | sing-box | tcp — username/password | ✅ |
+| HTTP | sing-box (و Xray برای xhttp) | tcp — none/tls | ✅ |
+| WireGuard | wg-quick (کرنل لینوکس) | udp — کلید peer | ✅ (با `wg show dump`) |
+| Tailscale | endpoint داخلی sing-box | udp — auth key | — (اتصال نود به tailnet) |
+| OpenVPN | endpoint `openvpn-server` داخلی sing-box | udp/tcp — tls | ✅ |
+| OpenConnect | ocserv | tcp/udp — tls | ❌ |
+
+فرمت‌های اشتراک:
+- **Clash/Mihomo**: vless, vmess, trojan, shadowsocks, shadowtls, hysteria, hysteria2, tuic, anytls, socks, http, ssh, wireguard, mieru
+- **sing-box**: vless, vmess, trojan, shadowsocks, shadowtls, hysteria, hysteria2, tuic, naive, anytls, snell, socks, http, ssh, wireguard endpoint، openvpn-client endpoint، openconnect endpoint
+- **Xray**: vless, vmess, trojan, shadowsocks, socks, http, wireguard (با `pinnedPeerCertSha256` برای گواهی‌های self-signed)
+- **WireGuard**: فایل `.conf` و **OpenVPN**: فایل `.ovpn`
+- برای Mieru/MTProxy/TrustTunnel/Sudoku/Tailscale قالب استاندارد اشتراک تولید نمی‌شود و باید کلاینت را دستی تنظیم کنید (در جدول پروتکل‌ها/اینباند نمایش داده می‌شود).
 
 ## 🧭 معماری
 
 ```
-+----------------------------+          HTTPS/HTTP (token)         +-----------------------------+
-|        SpeedVPN Panel      | <------------------------------------ |        speedvpn-node       |
-|  Go + UI فارسی (embed)     | ----- config (VLESS+REALITY) -------> |  agent روی هر سرور مجازی    |
-|  state.json (کاربر/نود)    | <---- heartbeat + traffic stats ---- |  Xray-core (VLESS+REALITY) |
-+----------------------------+                                       +-----------------------------+
-          ^                                                                       ^
-          |  /sub/<token>  (اشتراک کاربر)                                           |  ترافیک کاربران
-          |                                                                         |
-     کلاینت‌ها (v2rayN / Clash / sing-box / ...)  <-------------------------------+
++-------------------------------+    HTTP (token)    +----------------------------------------+
+|        SpeedVPN Panel         | <----------------- |           speedvpn-node                |
+|  Go + UI (en/fa) (embed)      | --- desired state->|  agent روی هر سرور نود                 |
+|  state.json                   | <-- stats/system --|  sing-box (پچ‌شده) + Xray              |
+|  /sub/<token>  /api/*         |                    |  SSH داخلی + WireGuard + mtg + mita    |
++-------------------------------+                    |  trusttunnel + sing-box-extended + ocserv |
+        ^                                            +----------------------------------------+
+        |  کلاینت‌ها (v2rayN / Clash / sing-box / ...)
 ```
 
-- **پنل** (`speedvpn-panel`): تنها منبع حقیقت — کاربران، نودها، تنظیمات، آمار. UI و API روی یک پورت (پیش‌فرض `2095`).
-- **نود** (`speedvpn-node`): عامل بدون دیتابیس. هر ۱۰ ثانیه با توکن خودش با پنل sync می‌کند، اگر کانفیگ عوض شده باشد `config.json` را می‌نویسد و `xray` را ری‌استارت می‌کند، و آمار ترافیک هر کاربر را برمی‌گرداند.
-- **Xray-core**: روی نود با پروتکل **VLESS + REALITY** (TCP، Flow: `xtls-rprx-vision`) — بدون نیاز به دامنه یا سرتیفیکیت.
+- **پنل** (`speedvpn-panel`): تنها منبع حقیقت (کاربران، نودها، اینباندها، تونل‌ها، پلن‌ها، گواهی‌ها، قالب‌ها، مدیران، توکن‌ها، لاگ). UI و API روی یک پورت (پیش‌فرض `2095`).
+- **عامل نود** (`speedvpn-node`): هر ۱۰ ثانیه با توکن خودش sync می‌کند؛ اگر hash کانفیگ عوض شده باشد فایل‌ها را می‌نویسد، با باینری هسته اعتبارسنجی می‌کند (`sing-box check` / `xray run -test`) و فقط سرویس‌های تغییریافته را ری‌استارت می‌کند. ترافیک کاربران، وضعیت systemd، نسخه هسته‌ها و منابع سیستم را برمی‌گرداند.
+- **sing-box پچ‌شده**: پچ `scripts/patches/singbox-http-stats.patch` روی sing-box v1.14.10، سرور gRPC آمار را با یک HTTP ساده (`GET /stats?reset=1` روی `127.0.0.1:10086`) جایگزین می‌کند تا عامل نود بدون gRPC ترافیک هر کاربر را بخواند. در Release Workflow به‌صورت خودکار برای هر سه معماری از سورس بیلد می‌شود.
 
 ## 🚀 نصب سریع پنل (یک دستور)
 
-روی سرور مجازی (ترجیحاً Ubuntu 22.04/24.04 یا Debian 12) با کاربر `root`:
+روی سرور مجازی لینوکسی (ترجیحاً Ubuntu 22.04/24.04 یا Debian 12) با کاربر `root`:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install.sh)
 ```
 
-اسکریپت به‌طور خودکار:
-1. آخرین نسخه `speedvpn-panel` را از GitHub Releases دانلود می‌کند (`amd64` / `arm64` / `armv7`)
-2. سرویس systemd به نام `speedvpn-panel` را می‌سازد
-3. پنل را روی پورت `2095` بالا می‌آورد (قابل تغییر با `--port`)
-
-در پایان، لینک راه‌اندازی با توکن یک‌بارمصرف چاپ می‌شود:
+اسکریپت آخرین نسخه `speedvpn-panel` را از GitHub Releases دانلود می‌کند، سرویس systemd می‌سازد و پنل را روی پورت `2095` بالا می‌آورد. در پایان لینک راه‌اندازی با توکن یک‌بارمصرف چاپ می‌شود:
 
 ```
-============================================================
- SpeedVPN Panel installed and running on port 2095
-============================================================
-
   Open this link to create the main admin account:
   http://SERVER_IP:2095/setup?token=xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-لینک را در مرورگر باز کنید، نام کاربری و رمز مدیر اصلی (حداقل ۸ کاراکتر) را بسازید؛ وارد داشبورد می‌شوید.
-
-### گزینه‌های نصب‌کننده پنل
+لینک را باز کنید، نام کاربری و رمز مدیر اصلی (حداقل ۸ کاراکتر) را بسازید؛ وارد داشبورد می‌شوید.
 
 | گزینه | کاربرد |
 |---|---|
 | `--port 8080` | تغییر پورت پنل (پیش‌فرض ۲۰۹۵) |
-| `--version v0.1.0` | نصب نسخه مشخص |
+| `--version v0.2.0` | نصب نسخه مشخص |
 | `--uninstall` | توقف و حذف پنل (داده‌ها در `/var/opt/speedvpn` باقی می‌ماند) |
 
 اجرای دوباره اسکریپت = **به‌روزرسانی** پنل (کاربران و تنظیمات حفظ می‌شوند).
 
-### فایروال
-
-پورت پنل و پورت نودها را روی سرور باز کنید:
+فایروال:
 
 ```bash
-ufw allow 2095/tcp     # پورت پنل (اگر پنل روی سرور عمومی است)
-ufw allow 443/tcp      # پورت پیش‌فرض REALITY روی نودها
+ufw allow 2095/tcp     # پورت پنل (یا فقط IP نودها)
 ```
 
 ## 🖥️ افزودن نود و نصب آن
 
-1. در پنل به صفحه **نودها** بروید و **«+ افزودن نود»** را بزنید.
-2. نام، آدرس عمومی (IP یا دامنه)، پورت (پیش‌فرض 443) و SNI (مثلاً `www.yahoo.com`) را وارد کنید و ذخیره کنید.
-3. پنجره **«دستور نصب»** باز می‌شود؛ دستور یک‌خطی را کپی کنید:
+1. در پنل به **Nodes** بروید و **Add node** را بزنید (نام، آدرس عمومی، پورت پیش‌فرض 443 و SNI).
+2. روی **Install command** کلیک کنید و دستور یک‌خطی را کپی کنید:
 
 ```bash
 bash <(curl -fsSL 'https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install-node.sh') --panel 'http://PANEL_IP:2095' --token 'NODE_TOKEN'
 ```
 
-4. این دستور را روی **سرور نود** (کاربر root) اجرا کنید. اسکریپت `speedvpn-node` و `Xray-core` را نصب می‌کند و نود را به پنل وصل می‌کند.
-5. بعد از ۱۰–۲۰ ثانیه، نود در صفحه «نودها» **آنلاین** می‌شود و می‌توانید برای کاربران لینک اشتراک بسازید.
+3. این دستور را روی سرور نود (root) اجرا کنید. اسکریپت این‌ها را نصب می‌کند:
+   - `speedvpn-node` (عامل نود)
+   - `speedvpn-sing-box` (بیلد پچ‌شده با آمار HTTP؛ در صورت نبود در Release به sing-box رسمی v1.14.10 برمی‌گردد و هشدار می‌دهد)
+   - `xray` (آخرین نسخه رسمی Xray-core برای `xhttp` و VLESS Encryption)
+   - و به‌صورت best-effort: `mita` (Mieru)، `mtg` (MTProxy)، `sing-box-extended` (Sudoku)، `trusttunnel_endpoint` (TrustTunnel)، `ocserv` (OpenConnect)، `wireguard-tools` و `iptables`
+   - سرویس‌های `speedvpn-node`، `speedvpn-sing-box` و `speedvpn-xray`
+4. بعد از چند ثانیه نود در صفحه **Nodes** آنلاین می‌شود.
 
-> نکته: سرور نود باید به پنل دسترسی شبکه‌ای داشته باشد (پورت پنل روی IP سرور نود باز باشد). برای امنیت بیشتر می‌توانید پورت پنل را فقط به IP نودها محدود کنید یا پنل را پشت HTTPS/nginx ببرید.
+گزینه‌های نصب‌کننده نود:
 
-### دستورهای مفید روی سرور نود
+| گزینه | کاربرد |
+|---|---|
+| `--panel URL` | آدرس پایه پنل |
+| `--token TOKEN` | توکن نود از پنل |
+| `--version vX.Y.Z` | نصب نسخه مشخص SpeedVPN |
+| `--no-extras` | نصب نکردن موتورهای اختیاری (Mieru/MTProxy/TrustTunnel/Sudoku/OpenConnect/WireGuard) |
+| `--uninstall` | حذف عامل، هسته‌ها و unitها (کانفیگ در `/etc/speedvpn` می‌ماند) |
+
+> ⚠️ پورت‌های اینباندهایی که می‌سازید (مثلاً 443، 8443، 2222، 51820/udp) و پورت‌های تونل‌ها باید در فایروال سرور نود باز باشند. برای WireGuard کرنل لینوکس ۵.۶ به بالا توصیه می‌شود.
+
+دستورهای مفید روی سرور نود:
 
 ```bash
-systemctl status speedvpn-node      # وضعیت عامل نود
-journalctl -u speedvpn-node -n 50   # لاگ عامل نود
-journalctl -u xray -n 50            # لاگ Xray
+systemctl status speedvpn-node           # عامل نود
+journalctl -u speedvpn-node -n 50        # لاگ عامل (شامل خطای اعتبارسنجی کانفیگ‌ها)
+systemctl status speedvpn-sing-box       # هسته sing-box
+journalctl -u speedvpn-sing-box -n 50
+systemctl status speedvpn-xray           # هسته Xray
+ls /etc/speedvpn/daemons                 # کانفیگ موتورهای خارجی
 ```
 
-## 👥 کاربران و لینک اشتراک
+## 🗂️ بخش‌های پنل
 
-- در صفحه **کاربران**، «+ افزودن کاربر»: نام، یادداشت، حجم مجاز به گیگابایت (۰ = نامحدود) و مدت اعتبار به روز (۰ = بدون انقضا).
-- برای هر کاربر سه دکمه کپی سریع وجود دارد: **کپی لینک** (Base64)، **Clash**، **Sing-box**.
-- خود کلاینت‌ها هم با User-Agent خودشان فرمت درست را می‌گیرند، مثلاً:
-  - `GET /sub/<token>` → فرمت پیش‌فرض (قابل تنظیم در تنظیمات)
-  - `GET /sub/<token>?format=clash` → YAML کلش
-  - `GET /sub/<token>?format=singbox` → JSON سینگ‌باکس
-  - `GET /sub/<token>?format=links` → لینک‌های خام vless
-  - `GET /sub/<token>?format=base64` → Base64
-- با **ریست** مصرف کاربر صفر می‌شود؛ با **حذف**، لینک اشتراک از کار می‌افتد؛ در ویرایش می‌توانید UUID را عوض کنید (از طریق API: `POST /api/users/{id}/revoke`).
-- کاربر غیرفعال، منقضی یا تمام‌حجم به‌طور خودکار از کانفیگ نودها حذف می‌شود و لینک اشتراکش خطای `403` می‌دهد.
+- **Dashboard**: آمار کلی، سلامت سرویس‌ها، جدول نودها، کاربران پرمصرف/اخیر و فعالیت‌های اخیر.
+- **Nodes**: مدیریت نودها، دستور نصب، توکن، ریست ترافیک.
+- **Inbounds**: لیست اینباندهای همه نودها، افزودن با فرم پویا (پروتکل، شبکه، امنیت، SNI، گواهی، REALITY/Handshake، Flow، Path، Host، Obfs، متد Shadowsocks، نسخه Snell، کلید Tailscale و ...)، چرخش کلیدها و حذف. ساخت اینباند باعث تولید خودکار گواهی self-signed (در صورت نیاز) و کلیدهای پروتکل می‌شود.
+- **Tunnels**: افزودن تونل (نود رله، هاست/پورت مقصد، لیست پورت‌ها، TCP/UDP/هردو)؛ روی نود به‌صورت forwarder اجرا می‌شود.
+- **Services**: وضعیت لحظه‌ای unitها، نسخه هسته‌ها، باینری‌های نصب‌شده، منابع سیستم و اینباندهای هر نود (Core configهای هر نود روی خود سرور نود در `/etc/speedvpn/...` نوشته می‌شوند).
+- **Users**: مدیریت کاربران، لینک اشتراک و پیش‌نمایش همه فرمت‌ها.
+- **Plans**: پلن‌های حجم/مدت/قیمت.
+- **Certificates**: ساخت self-signed، ایمپورت گواهی/کلید PEM و حذف (گواهی در حال استفاده حذف نمی‌شود).
+- **Templates**: ۲۸ قالب آماده + قالب سفارشی؛ دکمه Apply روی هر نود اینباند می‌سازد.
+- **Access**: Admins (نقش‌ها)، API tokens، Audit log و Security (تغییر رمز + 2FA).
+- **Settings**: آدرس پایه، عنوان اشتراک، بازه به‌روزرسانی، فرمت پیش‌فرض، آدرس اسکریپت نود، بازه اسنپ‌شات و زبان پیش‌فرض.
+
+## 👥 کاربران و اشتراک
+
+- در **Users** کاربر بسازید: نام، یادداشت، پلن، حجم مجاز (GB، صفر = نامحدود) و تاریخ انقضا.
+- دکمه **Subscription** لینک اشتراک و پیش‌نمایش همه فرمت‌ها را نشان می‌دهد. لینک‌ها روی `/sub/<token>` هستند:
+  - `GET /sub/<token>` → فرمت پیش‌فرض تنظیمات یا تشخیص از User-Agent
+  - `?format=links` | `base64` | `clash` | `singbox` | `xray` | `wireguard` | `openvpn`
+- کاربر غیرفعال، منقضی یا تمام‌حجم به‌طور خودکار از کانفیگ نودها حذف می‌شود و اشتراکش `403 user is not active` می‌دهد.
+- **Reset traffic** مصرف را صفر می‌کند؛ **Revoke** UUID/پسورد کاربر را عوض می‌کند (کانفیگ‌های قبلی از کار می‌افتند)؛ **Delete** کاربر را حذف می‌کند.
+
+## 🔐 دسترسی، 2FA و API
+
+- مدیر اصلی (`owner`) می‌تواند مدیر با نقش `admin` (دسترسی نوشتن) یا `viewer` (فقط خواندن) بسازد. آخرین `owner` قابل حذف/تغییر نقش نیست.
+- **2FA**: در Access → Security روی Enable 2FA بزنید، secret (و لینک `otpauth://`) را در برنامه احراز هویت ثبت کنید و کد ۶ رقمی را وارد کنید. از آن به بعد ورود کد TOTP می‌خواهد.
+- **API tokens**: توکن با پیشوند `svp_` و اسکوپ‌های `read` (و اختیاری `write`). در درخواست‌ها: `Authorization: Bearer svp_...`.
+- محدودیت تلاش ناموفق ورود: بعد از ۸ خطا، ۵ دقیقه مسدودیت برای همان IP.
+- همه رویدادهای مهم در Audit log ثبت می‌شوند (حداکثر ۱۰۰۰ رکورد اخیر).
+
+خلاصه API:
+
+| متد | مسیر | توضیح |
+|---|---|---|
+| `GET` | `/api/state` | وضعیت راه‌اندازی/ورود/زبان |
+| `GET` | `/api/meta` | لیست پروتکل‌ها، فرمت‌ها، قالب‌ها و متدهای Shadowsocks |
+| `POST` | `/api/setup` | ساخت مدیر اصلی با توکن راه‌اندازی |
+| `POST` | `/api/login` / `/api/logout` | ورود (با `totp` در صورت فعال بودن) / خروج |
+| `POST` | `/api/change-password` | تغییر رمز عبور |
+| `POST` | `/api/2fa/setup` / `enable` / `disable` | مدیریت ورود دو مرحله‌ای |
+| `GET` | `/api/dashboard` | آمار داشبورد |
+| `GET/POST` `PUT/DELETE` | `/api/users` , `/api/users/{id}` | مدیریت کاربران |
+| `POST` | `/api/users/{id}/reset-traffic` , `revoke` , `enable` , `disable` | عملیات کاربر |
+| `GET/POST` `PUT/DELETE` | `/api/nodes` , `/api/nodes/{id}` | مدیریت نودها |
+| `POST` | `/api/nodes/{id}/reset-traffic` , `rotate-token` | عملیات نود |
+| `GET/POST` `PUT/DELETE` | `/api/inbounds` , `/api/inbounds/{id}` | مدیریت اینباندها |
+| `POST` | `/api/inbounds/{id}/rotate-keys` | چرخش کلید/گواهی اینباند |
+| `GET/POST` `DELETE` | `/api/certificates` , `/api/certificates/{id}` , `/api/certificates/self-signed` | گواهی‌نامه‌ها |
+| `GET/POST` `PUT/DELETE` | `/api/plans` , `/api/plans/{id}` | پلن‌ها |
+| `GET/POST` `DELETE` | `/api/templates` , `/api/templates/{id}` , `/api/templates/apply` | قالب‌ها |
+| `GET/POST` `PUT/DELETE` | `/api/tunnels` , `/api/tunnels/{id}` | تونل‌ها |
+| `GET/POST` `PUT/DELETE` | `/api/admins` , `/api/admins/{username}` | مدیران (فقط owner) |
+| `GET/POST` `DELETE` | `/api/tokens` , `/api/tokens/{id}` | توکن‌های API |
+| `GET` | `/api/audit` , `/api/services` | لاگ فعالیت و وضعیت سرویس‌ها |
+| `GET/PUT` | `/api/settings` | تنظیمات |
+| `POST` | `/api/node/sync` | ارتباط عامل نود با پنل (با توکن نود) |
+| `GET` | `/sub/{token}` | اشتراک کاربر |
 
 ## ⚙️ تنظیمات پنل
 
-در صفحه **تنظیمات**:
-
 | تنظیم | توضیح |
 |---|---|
-| آدرس عمومی پنل (Base URL) | در لینک‌های اشتراک و دستور نصب نود استفاده می‌شود؛ خالی = تشخیص از روی مرورگر |
-| عنوان اشتراک | در نام کانفیگ‌ها و هدر `Profile-Title` |
-| بازه به‌روزرسانی اشتراک | ساعت (۱ تا ۱۶۸) در هدر `Profile-Update-Interval` |
-| فرمت پیش‌فرض اشتراک | `base64` / `links` / `clash` / `singbox` |
-| آدرس اسکریپت نصب نود | پیش‌فرض: `scripts/install-node.sh` همین ریپو |
-| تغییر رمز عبور | با رمز فعلی؛ نشست‌های دیگر بسته می‌شوند |
+| Panel base URL | در لینک‌های اشتراک، ریدایرکت راه‌اندازی و دستور نصب نود؛ خالی = تشخیص خودکار |
+| Subscription title | در نام کانفیگ‌ها و هدر `Profile-Title` |
+| Update interval (hours) | بازه `Profile-Update-Interval` |
+| Default subscription format | `links` / `base64` / `clash` / `singbox` / `xray` / `wireguard` / `openvpn` |
+| Node script URL | آدرس اسکریپت نصب نود (پیش‌فرض `scripts/install-node.sh` همین ریپو) |
+| Snapshot interval (seconds) | بازه اسنپ‌شات/به‌روزرسانی وضعیت |
+| Default language | `en` (پیش‌فرض) یا `fa`؛ کاربر می‌تواند از بالای صفحه عوض کند |
 
-## 🗂️ فایل‌ها روی سرور
+## 📁 فایل‌ها روی سرورها
+
+**سرور پنل:**
 
 | مسیر | توضیح |
 |---|---|
 | `/usr/local/bin/speedvpn-panel` | باینری پنل |
 | `/etc/speedvpn/panel.env` | تنظیمات اجرا (`PANEL_LISTEN`, `PANEL_DATA_DIR`) |
-| `/var/opt/speedvpn/state.json` | همه داده‌های پنل (کاربران، نودها، تنظیمات) — **پشتیبان بگیرید** |
+| `/var/opt/speedvpn/state.json` | همه داده‌های پنل — **پشتیبان بگیرید** |
 | `/etc/systemd/system/speedvpn-panel.service` | سرویس systemd |
-| `/usr/local/bin/speedvpn-node` | باینری عامل نود |
-| `/etc/speedvpn/node.env` | آدرس پنل و توکن نود (روی سرور نود) |
-| `/usr/local/etc/xray/config.json` | کانفیگ تولیدشده Xray (روی نود) |
-| `/usr/local/bin/xray` | باینری Xray-core (روی نود) |
+
+**سرور نود:**
+
+| مسیر | توضیح |
+|---|---|
+| `/usr/local/bin/speedvpn-node` , `/usr/local/bin/sing-box` , `/usr/local/bin/xray` | عامل نود و هسته‌ها |
+| `/usr/local/bin/mita` , `mtg` , `sing-box-extended` , `trusttunnel_endpoint` | موتورهای خارجی (در صورت نصب) |
+| `/etc/speedvpn/node.env` | آدرس پنل و توکن نود |
+| `/etc/speedvpn/sing-box/config.json` | کانفیگ تولیدشده sing-box |
+| `/etc/speedvpn/xray/config.json` و `/etc/speedvpn/xray/certs/` | کانفیگ و گواهی‌های Xray |
+| `/etc/speedvpn/daemons/` | کانفیگ و unit موتورهای خارجی (WireGuard، MTProxy، TrustTunnel، Sudoku، OpenConnect، Mieru) |
+| `/etc/wireguard/svwg<id>.conf` | کانفیگ‌های WireGuard |
+| `/var/lib/speedvpn-node/state.json` | وضعیت عامل نود (هش‌های اعمال‌شده، آمار در انتظار ارسال) |
+| `/etc/systemd/system/speedvpn-*.service` | سرویس‌های هسته‌ها و موتورها |
 
 ### پشتیبان‌گیری
-
-کل وضعیت پنل در یک فایل است:
 
 ```bash
 cp /var/opt/speedvpn/state.json /root/speedvpn-backup-$(date +%F).json
@@ -170,90 +265,110 @@ bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel
 # حذف پنل (داده‌ها می‌ماند)
 bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install.sh) --uninstall
 
-# حذف نود (روی سرور نود)
+# به‌روزرسانی یا حذف نود (روی سرور نود)
 bash <(curl -fsSL https://raw.githubusercontent.com/behnammasoomi/speedvpn-panel/main/scripts/install-node.sh) --uninstall
 ```
 
 ## 🛠️ ساخت از سورس
 
-پیش‌نیاز: Go 1.24 یا بالاتر (فقط کتابخانه استاندارد — هیچ وابستگی خارجی ندارد).
+پیش‌نیاز: **Go 1.26** یا بالاتر.
 
 ```bash
 git clone https://github.com/behnammasoomi/speedvpn-panel.git
-cd SpeedVPN
+cd speedvpn-panel
 
-# بیلد پنل (لینوکس amd64؛ برای ویندوز GOOS را حذف کنید)
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/speedvpn-panel ./cmd/panel
+# بیلد پنل و عامل نود
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dist/speedvpn-panel ./cmd/panel
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o dist/speedvpn-node ./cmd/node
 
-# بیلد نود
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/speedvpn-node ./cmd/node
-
-# اجرای محلی پنل برای تست (روی ویندوز/لینوکس/مک)
+# اجرای محلی پنل
 go run ./cmd/panel -listen :2095 -data ./data
+
+# اجرای محلی نود در حالت آزمایشی (نوشتن فایل‌ها زیر root بدون systemctl/باز کردن پورت)
+go run ./cmd/node -panel http://127.0.0.1:2095 -token NODE_TOKEN -dry-run -root ./node-dryrun
 ```
 
-اجرای محلی نود در حالت آزمایشی (بدون ری‌استارت Xray، فقط نوشتن کانفیگ):
+ساخت sing-box پچ‌شده (همان کاری که Release Workflow انجام می‌دهد):
 
 ```bash
-go run ./cmd/node -panel http://127.0.0.1:2095 -token NODE_TOKEN -dry-run -xray-config ./xray-config.json
+git clone --depth 1 --branch v1.14.10 https://github.com/SagerNet/sing-box.git sing-box-src
+cd sing-box-src
+git apply ../scripts/patches/singbox-http-stats.patch
+CGO_ENABLED=0 go build \
+  -tags "with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale,with_openvpn,with_openconnect,http2legacy,with_v2ray_api" \
+  -trimpath \
+  -ldflags "-s -w -X github.com/sagernet/sing-box/constant.Version=1.14.10-speedvpn" \
+  -o ../dist/speedvpn-sing-box ./cmd/sing-box
+```
+
+اجرای تست‌ها (در صورت تنظیم بودن باینری‌ها، کانفیگ‌های تولیدی با sing-box و Xray واقعی اعتبارسنجی می‌شوند):
+
+```bash
+SINGBOX_BIN=/path/to/speedvpn-sing-box \
+SINGBOX_CLIENT_BIN=/path/to/official/sing-box \
+XRAY_BIN=/path/to/xray \
+go test ./...
 ```
 
 ### انتشار نسخه جدید
 
 ```bash
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-ورک‌فلو `Release` به‌طور خودکار باینری‌های `linux-amd64`، `linux-arm64` و `linux-armv7` را می‌سازد و در GitHub Releases می‌گذارد؛ اسکریپت‌های نصب همیشه آخرین نسخه را برمی‌دارند.
+ورک‌فلو `Release` برای هر سه معماری (`linux-amd64`، `linux-arm64`، `linux-armv7`) این‌ها را می‌سازد و در GitHub Releases می‌گذارد:
+`speedvpn-panel-linux-*`، `speedvpn-node-linux-*` و `speedvpn-sing-box-linux-*` (بیلد پچ‌شده).
 
 ## 📁 ساختار پروژه
 
 ```
 SpeedVPN/
 ├── cmd/
-│   ├── panel/            # پنل (کنترل‌پلین)
-│   │   ├── main.go       # اجرای سرور، embed کردن UI
-│   │   ├── store.go      # ذخیره‌سازی JSON، رمزنگاری رمز، نشست‌ها
-│   │   ├── api.go        # API مدیریت، sync نود، اشتراک /sub
-│   │   ├── sub.go        # ساخت کانفیگ Xray، REALITY، لینک‌ها و فرمت‌ها
-│   │   └── web/          # UI فارسی RTL (HTML/CSS/JS خالص، بدون build)
-│   └── node/             # عامل نود (دیتاپلین)
-│       └── main.go       # sync با پنل، مدیریت Xray، جمع‌آوری آمار ترافیک
+│   ├── panel/                 # پنل (کنترل‌پلین)
+│   │   ├── main.go            # سرور HTTP، embed کردن UI
+│   │   ├── store.go           # مدل داده و state.json (schema v2)
+│   │   ├── api.go             # API اصلی، sync نود، /sub، ورود/خروج، 2FA، توکن‌ها
+│   │   ├── api_features.go    # اینباندها، قالب‌ها، پلن‌ها، تونل‌ها، گواهی‌ها، مدیران، سرویس‌ها
+│   │   ├── protocols.go       # کاتالوگ ۲۲ پروتکل و انتخاب موتور
+│   │   ├── render.go          # ساخت کانفیگ sing-box و Xray برای هر نود
+│   │   ├── render_daemons.go  # WireGuard، SSH، MTProxy، Mieru، TrustTunnel، Sudoku، OpenConnect، تونل‌ها
+│   │   ├── sub.go             # لینک‌ها و خروجی‌های اشتراک (links/base64/clash/singbox/xray/wireguard/openvpn)
+│   │   ├── certs.go           # گواهی self-signed و کلیدها (REALITY، WireGuard، SS2022)
+│   │   ├── totp.go            # TOTP (RFC 6238)
+│   │   ├── protocols_test.go  # تست رندر همه پروتکل‌ها + اعتبارسنجی با باینری واقعی
+│   │   └── web/               # UI خالص HTML/CSS/JS (انگلیسی LTR + فارسی RTL)
+│   └── node/                  # عامل نود (دیتاپلین)
+│       ├── main.go            # sync، اعمال کانفیگ، مدیریت unitها
+│       ├── stats.go           # آمار sing-box (HTTP)، Xray، WireGuard
+│       ├── ssh.go             # سرور SSH داخلی با احراز هویت پسورد و شمارش ترافیک
+│       ├── tunnel.go          # پورت‌فورواردینگ TCP/UDP تونل‌ها
+│       ├── system.go          # وضعیت سرویس‌ها، نسخه‌ها و منابع سیستم
+│       ├── sys_linux.go       # CPU/RAM/load/disk روی لینوکس
+│       └── main_test.go       # تست‌های عامل نود
 ├── scripts/
-│   ├── install.sh        # نصب/به‌روزرسانی/حذف پنل
-│   └── install-node.sh   # نصب/حذف نود + Xray-core
-├── assets/icon.svg       # لوگوی SpeedVPN
-├── .github/workflows/    # CI و Release (بیلد خودکار باینری‌ها)
-└── LICENSE               # GPL-3.0
+│   ├── install.sh             # نصب/به‌روزرسانی/حذف پنل
+│   ├── install-node.sh        # نصب/حذف نود + هسته‌ها + موتورهای اختیاری
+│   └── patches/
+│       └── singbox-http-stats.patch  # پچ آمار HTTP روی sing-box v1.14.10
+├── assets/icon.svg            # لوگوی SpeedVPN
+├── .github/workflows/         # CI و Release
+└── LICENSE                    # GPL-3.0
 ```
 
-## 🧪 API خلاصه
+## ⚠️ محدودیت‌ها و نکات صادقانه
 
-| متد | مسیر | توضیح |
-|---|---|---|
-| `GET` | `/api/state` | وضعیت راه‌اندازی/ورود |
-| `POST` | `/api/setup` | ساخت مدیر اصلی با توکن راه‌اندازی |
-| `POST` | `/api/login` / `/api/logout` | ورود/خروج (کوکی HttpOnly) |
-| `GET` | `/api/dashboard` | آمار کلی |
-| `GET/POST` | `/api/users` | لیست/ساخت کاربر |
-| `PUT/DELETE` | `/api/users/{id}` | ویرایش/حذف کاربر |
-| `POST` | `/api/users/{id}/reset-traffic` | صفر کردن مصرف |
-| `POST` | `/api/users/{id}/revoke` | تغییر UUID و لینک اشتراک |
-| `GET/POST` | `/api/nodes` | لیست/ساخت نود (تولید کلید REALITY) |
-| `PUT/DELETE` | `/api/nodes/{id}` | ویرایش/حذف نود |
-| `POST` | `/api/node/sync` | ارتباط نود با پنل (با توکن نود) |
-| `GET` | `/sub/{token}` | اشتراک کاربر (`?format=clash\|singbox\|links\|base64`) |
-| `GET/PUT` | `/api/settings` | تنظیمات |
-
-## 🗺️ نقشه راه (نسخه‌های بعدی)
-
-- پروتکل‌های بیشتر (VMess, Trojan, Shadowsocks, Hysteria2, TUIC) و ترنسپورت‌ها (WS, gRPC, XHTTP)
-- چند نود/چند کاربر روی یک پنل با گروه‌بندی و قالب‌های آماده (Templates)
-- نقش‌ها و نمای نمایندگی (Reseller)، توکن API، وبهوک، لاگ رویدادها
-- ورود دو مرحله‌ای (TOTP)، بکاپ‌گیری زمان‌بندی‌شده، به‌روزرسانی از داخل پنل
-- HTTPS خودکار (ACME) یا نصب پشت Nginx
+- **حسابداری ترافیک** برای همه پروتکل‌ها یکسان نیست: sing-box (اکثر پروتکل‌ها)، Xray (`xhttp`/VLESS Encryption)، WireGuard (خواندن `wg show dump`) و SSH (شمارنده داخلی) ترافیک هر کاربر را گزارش می‌کنند. اما **Mieru، MTProxy، TrustTunnel، Sudoku، OpenConnect و تونل‌های TCP/UDP** شمارش ترافیک به تفکیک کاربر ندارند (چون سرویس‌دهنده خارجی یا کلید مشترک هستند). برای این‌ها محدودیت حجم/انقضا روی دسترسی کاربر اثر ندارد؛ پروتکل‌های با کلید مشترک (Sudoku/MTProxy/Snell) هم طبعاً حساب کاربری جدا ندارند.
+- **Snell** با sing-box پشتیبانی می‌شود ولی کلاینت‌های Snell معمولاً کلید مشترک دارند؛ حساب‌های کاربری در اینباند به‌صورت کلید مشترک/کاربران داخلی sing-box رندر می‌شوند.
+- **Xray** فقط برای ترنسپورت `xhttp` و VLESS Encryption استفاده می‌شود؛ بقیه پروتکل‌ها روی sing-box هستند.
+- **کلیدهای خودکار**: گواهی‌های self-signed با ECDSA P-256 ساخته می‌شوند و ۱۸۰ روز اعتبار دارند؛ با چرخش کلیدها (`Rotate keys`) گواهی/کلید جدید ساخته می‌شود. کلاینت‌ها برای گواهی self-signed باید پینگ/اجازه گواهی داشته باشند (در کانفیگ‌های تولیدی sing-box/Xray پین SHA-256 قرار داده می‌شود).
+- **بازه‌های REALITY/ShadowTLS/TrustTunnel/Naive** به SNI و دسترسی سرور نود به سرور Handshake نیاز دارند؛ اگر سرور نود نتواند به `handshake_server:port` وصل شود، REALITY/ShadowTLS کار نمی‌کند.
+- **OpenConnect (ocserv)** از پکیج‌های توزیع نصب می‌شود و سرویس پیش‌فرض آن غیرفعال می‌شود تا با پنل تداخل نکند؛ روی armv7 بیلد TrustTunnel وجود ندارد و این پروتکل در دسترس نخواهد بود.
+- **WireGuard** به باینری‌های `wg-quick`/`wg` و پشتیبانی کرنل (یا ماژول) نیاز دارد؛ اسکریپت‌های NAT از `iptables` استفاده می‌کنند.
+- **حالت تست**: در محیط توسعه این نسخه، کانفیگ‌های تولیدی همه پروتکل‌ها با باینری‌های واقعی sing-box (پچ‌شده و رسمی) و Xray اعتبارسنجی شدند، پچ آمار HTTP به‌صورت واقعی تست شد، سرور SSH و تونل TCP به‌صورت واقعی تست شدند، و sync عامل نود با پنل به‌صورت dry-run تست شد؛ اما موتورهای خارجی (mita/mtg/trusttunnel/sing-box-extended/ocserv/wg-quick) روی یک سرور لینوکسی واقعی در این محیط اجرا و تست ترافیک نشده‌اند — قبل از استفاده تولیدی، هر کدام را روی سرور نود آزمایش کنید و لاگ `journalctl -u speedvpn-node` را ببینید.
+- **HTTPS**: پنل به‌صورت پیش‌فرض HTTP روی پورت 2095 است؛ برای دسترسی عمومی توصیه می‌شود پشت Nginx/HTTPS یا با محدودیت IP نودها قرار گیرد.
+- **فایروال**: باز بودن پورت‌های اینباند/تونل روی سرور نود و پورت پنل بین نود و پنل الزامی است.
 
 ## 📄 لایسنس
 
-این پروژه تحت لایسنس **GNU GPL v3** منتشر می‌شود — استفاده شخصی و تجاری آزاد است و هیچ محدودیتی در تعداد کاربر یا نود وجود ندارد.
+این پروژه تحت لایسنس **GNU GPL v3** منتشر می‌شود — استفاده شخصی و تجاری آزاد است و هیچ محدودیتی در تعداد کاربر یا نود وجود ندارد. باینری sing-box پچ‌شده تابع لایسنس GPL-3.0 پروژه sing-box است و پچ آن در `scripts/patches/` قرار دارد.

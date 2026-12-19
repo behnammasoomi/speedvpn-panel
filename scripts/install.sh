@@ -12,6 +12,7 @@ CONF_DIR="/etc/speedvpn"
 ENV_FILE="$CONF_DIR/panel.env"
 UNIT="/etc/systemd/system/speedvpn-panel.service"
 PORT="2095"
+PORT_EXPLICIT=0
 UNINSTALL=0
 VERSION=""
 
@@ -21,8 +22,8 @@ die() { printf "\033[1;31mError: %s\033[0m\n" "$*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --port) PORT="${2:-}"; shift 2 ;;
-    --port=*) PORT="${1#*=}"; shift ;;
+    --port) PORT="${2:-}"; PORT_EXPLICIT=1; shift 2 ;;
+    --port=*) PORT="${1#*=}"; PORT_EXPLICIT=1; shift ;;
     --version) VERSION="${2:-}"; shift 2 ;;
     --version=*) VERSION="${1#*=}"; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
@@ -98,7 +99,7 @@ EOF
   chmod 600 "$ENV_FILE"
 else
   # keep existing config, but honour a new --port when it was passed explicitly
-  if [ "$PORT" != "2095" ]; then
+  if [ "$PORT_EXPLICIT" -eq 1 ]; then
     sed -i "s|^PANEL_LISTEN=.*|PANEL_LISTEN=:${PORT}|" "$ENV_FILE"
   fi
 fi
@@ -131,6 +132,11 @@ if [ "$FRESH" -eq 1 ]; then
   systemctl start speedvpn-panel
 else
   systemctl restart speedvpn-panel
+fi
+sleep 1
+if ! systemctl is-active --quiet speedvpn-panel; then
+  journalctl -u speedvpn-panel -n 20 --no-pager 2>/dev/null || true
+  die "speedvpn-panel failed to start (see logs above)"
 fi
 
 # ---------- wait for the setup token ----------

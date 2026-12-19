@@ -1,41 +1,137 @@
 (() => {
   'use strict';
 
+  // ---------- tiny helpers ----------
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const S = {
-    setupDone: false,
-    authed: false,
-    username: '',
-    view: 'dashboard',
-    dash: null,
-    users: [],
-    nodes: [],
-    settings: null,
+  const FA = {
+    'Loading…': 'در حال بارگذاری…',
+    'Dashboard': 'داشبورد', 'Nodes': 'نودها', 'Inbounds': 'اینباندها', 'Tunnels': 'تونل‌ها',
+    'Users': 'کاربران', 'Plans': 'پلن‌ها', 'Certificates': 'گواهی‌نامه‌ها', 'Templates': 'قالب‌ها',
+    'Services': 'سرویس‌ها', 'Access': 'دسترسی', 'Settings': 'تنظیمات',
+    'Overview': 'نمای کلی', 'Network': 'شبکه', 'Management': 'مدیریت', 'System': 'سیستم',
+    'Sign in': 'ورود', 'Sign out': 'خروج', 'Username': 'نام کاربری', 'Password': 'رمز عبور',
+    'Two-factor code': 'کد دو مرحله‌ای', 'Setup': 'راه‌اندازی اولیه',
+    'Setup token': 'توکن راه‌اندازی', 'Create owner account': 'ساخت حساب مالک',
+    'Initial setup': 'راه‌اندازی اولیه', 'Enter the setup token printed by the installer and create the owner account.':
+      'توکن راه‌اندازی که نصب‌کننده چاپ کرده را وارد کنید و حساب مالک را بسازید.',
+    'Invalid credentials': 'نام کاربری یا رمز اشتباه است', 'Network error': 'خطای شبکه',
+    'Total users': 'کل کاربران', 'Online users': 'کاربران آنلاین', 'Active users': 'کاربران فعال',
+    'Inactive users': 'کاربران غیرفعال', 'Nodes online': 'نودهای آنلاین', 'Inbounds enabled': 'اینباندهای فعال',
+    'Templates': 'قالب‌ها', 'Traffic': 'ترافیک', 'Traffic up': 'آپلود', 'Traffic down': 'دانلود',
+    'Service health': 'وضعیت سرویس‌ها', 'Healthy': 'سالم', 'Failed': 'خطا', 'Unknown': 'نامشخص',
+    'Fleet': 'نودها', 'Top users': 'کاربران پرمصرف', 'Recent users': 'کاربران اخیر', 'Recent activity': 'فعالیت‌های اخیر',
+    'Name': 'نام', 'Address': 'آدرس', 'Port': 'پورت', 'Status': 'وضعیت', 'Version': 'نسخه', 'Used': 'مصرف',
+    'Enabled': 'فعال', 'Actions': 'عملیات', 'Node': 'نود', 'Protocol': 'پروتکل', 'Engine': 'موتور',
+    'Network': 'شبکه', 'Security': 'امنیت', 'SNI': 'SNI', 'Add node': 'افزودن نود', 'Edit': 'ویرایش',
+    'Delete': 'حذف', 'Save': 'ذخیره', 'Cancel': 'انصراف', 'Close': 'بستن', 'Copy': 'کپی', 'Copied': 'کپی شد',
+    'Reset traffic': 'بازنشانی ترافیک', 'Rotate token': 'تغییر توکن', 'Install command': 'دستور نصب',
+    'Add inbound': 'افزودن اینباند', 'Inbound': 'اینباند', 'Path': 'مسیر', 'Host': 'هاست', 'Service name': 'نام سرویس',
+    'Flow': 'Flow', 'Certificate': 'گواهی‌نامه', 'Auto (self-signed)': 'خودکار (self-signed)',
+    'Handshake server': 'سرور Handshake', 'Handshake port': 'پورت Handshake', 'Encryption': 'رمزنگاری',
+    'Method': 'متد', 'Up Mbps': 'آپلود Mbps', 'Down Mbps': 'دانلود Mbps', 'Obfs type': 'نوع Obfs',
+    'Obfs password': 'رمز Obfs', 'Congestion control': 'کنترل ازدحام', 'Naive UDP': 'Naive UDP',
+    'Snell version': 'نسخه Snell', 'Key (optional)': 'کلید (اختیاری)', 'Tailscale auth key': 'کلید Tailscale',
+    'Templates': 'قالب‌ها', 'Rotate keys': 'چرخش کلیدها', 'Apply': 'اعمال', 'Create': 'ایجاد',
+    'Add tunnel': 'افزودن تونل', 'Relay node': 'نود رله', 'Target host': 'هاست مقصد', 'Target port': 'پورت مقصد',
+    'Ports (comma separated)': 'پورت‌ها (با کاما جدا کنید)', 'Add user': 'افزودن کاربر', 'Note': 'یادداشت',
+    'Plan': 'پلن', 'Data limit (GB)': 'حجم (گیگابایت)', 'Expires at': 'تاریخ انقضا', 'Subscription': 'اشتراک',
+    'Subscription link': 'لینک اشتراک', 'Copy link': 'کپی لینک', 'Open': 'باز کردن',
+    'Enable': 'فعال‌سازی', 'Disable': 'غیرفعال‌سازی', 'Revoke': 'ابطال', 'Add plan': 'افزودن پلن',
+    'Duration (days)': 'مدت (روز)', 'Price': 'قیمت', 'Description': 'توضیحات', 'Features': 'قابلیت‌ها',
+    'No users yet': 'هنوز کاربری نیست', 'No nodes yet': 'هنوز نودی نیست', 'No inbounds yet': 'هنوز اینباندی نیست',
+    'No tunnels yet': 'هنوز تونلی نیست', 'No plans yet': 'هنوز پلنی نیست', 'No certificates yet': 'هنوز گواهی‌نامه‌ای نیست',
+    'Import certificate': 'وارد کردن گواهی‌نامه', 'Self-signed certificate': 'گواهی‌نامه self-signed',
+    'Certificate (PEM)': 'گواهی (PEM)', 'Private key (PEM)': 'کلید خصوصی (PEM)', 'Domain': 'دامنه',
+    'Built-in templates': 'قالب‌های آماده', 'Custom templates': 'قالب‌های سفارشی', 'Add template': 'افزودن قالب',
+    'System': 'سیستم', 'CPU': 'پردازنده', 'Memory': 'حافظه', 'Disk': 'دیسک', 'Load': 'بار', 'Uptime': 'آپ‌تایم',
+    'Units': 'سرویس‌ها', 'Core versions': 'نسخه هسته‌ها', 'Installed binaries': 'برنامه‌های نصب‌شده',
+    'Admins': 'مدیران', 'API tokens': 'توکن‌های API', 'Audit log': 'لاگ فعالیت‌ها', 'Security': 'امنیت',
+    'Add admin': 'افزودن مدیر', 'Role': 'نقش', 'Owner': 'مالک', 'Admin': 'مدیر', 'Viewer': 'بیننده',
+    'Create token': 'ساخت توکن', 'Scopes': 'دسترسی‌ها', 'Read': 'خواندن', 'Write': 'نوشتن', 'Token': 'توکن',
+    'Created': 'ایجاد', 'Last used': 'آخرین استفاده', 'Time': 'زمان', 'Who': 'کاربر', 'Action': 'عملیات',
+    'Detail': 'جزئیات', 'IP': 'IP', 'Change password': 'تغییر رمز عبور',
+    'Current password': 'رمز فعلی', 'New password': 'رمز جدید', 'Two-factor authentication': 'ورود دو مرحله‌ای',
+    'Enable 2FA': 'فعال‌سازی 2FA', 'Disable 2FA': 'غیرفعال‌سازی 2FA', 'Authenticator code': 'کد برنامه احراز هویت',
+    'Two-factor is enabled.': 'ورود دو مرحله‌ای فعال است.', 'Two-factor is disabled.': 'ورود دو مرحله‌ای غیرفعال است.',
+    'Scan this secret in your authenticator app, then enter the generated code.':
+      'این کلید را در برنامه احراز هویت وارد کنید و سپس کد تولیدشده را وارد نمایید.',
+    'Default language': 'زبان پیش‌فرض', 'Subscription title': 'عنوان اشتراک', 'Update interval (hours)': 'بازه بروزرسانی (ساعت)',
+    'Default subscription format': 'فرمت پیش‌فرض اشتراک', 'Panel base URL': 'آدرس پایه پنل',
+    'Node script URL': 'آدرس اسکریپت نود', 'Snapshot interval (seconds)': 'بازه اسنپ‌شات (ثانیه)',
+    'Optional': 'اختیاری', 'All': 'همه', 'Never': 'هرگز', 'Unlimited': 'نامحدود', 'Just now': 'همین الان',
+    'Expired': 'منقضی', 'Disabled': 'غیرفعال', 'Active': 'فعال', 'Inactive': 'غیرفعال', 'Online': 'آنلاین',
+    'Offline': 'آفلاین', 'No data': 'داده‌ای نیست', 'Something went wrong': 'خطایی رخ داد',
+    'Applied': 'اعمال شد', 'Saved': 'ذخیره شد', 'Deleted': 'حذف شد', 'Done': 'انجام شد',
+    'Confirm delete?': 'آیا از حذف مطمئن هستید؟', 'Delete this item?': 'این مورد حذف شود؟',
+    'This action cannot be undone.': 'این عمل قابل بازگشت نیست.', 'Yes, delete': 'بله، حذف کن',
+    'Subscription formats': 'فرمت‌های اشتراک', 'Raw link': 'لینک خام', 'Expiry': 'انقضا',
+    'Copy token': 'کپی توکن', 'Copy this token now. It will not be shown again.': 'این توکن را همین حالا کپی کنید؛ دیگر نمایش داده نمی‌شود.',
   };
+  let lang = localStorage.getItem('svp_lang') || 'en';
+  function t(k, vars) {
+    let s = lang === 'fa' ? (FA[k] || k) : k;
+    if (vars) for (const [a, b] of Object.entries(vars)) s = s.replaceAll('{' + a + '}', b);
+    return s;
+  }
+  function applyDir() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  }
+  function setLang(l) {
+    lang = l === 'fa' ? 'fa' : 'en';
+    localStorage.setItem('svp_lang', lang);
+    applyDir();
+    if (S.booted) { if (S.me) { renderShell(); showPage(); } else bootAuth(); }
+  }
+  function langSwitch() {
+    return `<div class="lang-switch"><button type="button" data-lang="en" class="${lang === 'en' ? 'active' : ''}">English</button><button type="button" data-lang="fa" class="${lang === 'fa' ? 'active' : ''}">فارسی</button></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lang]');
+    if (b) { setLang(b.dataset.lang); }
+  });
 
-  const COPY = {};
-  let copySeq = 0;
-  function copyBtn(label, text, cls = '') {
-    const key = 'c' + (++copySeq);
-    COPY[key] = String(text);
-    return `<button type="button" class="btn btn-sm ${cls}" data-action="copy" data-key="${key}">${label}</button>`;
+  // ---------- state & api ----------
+  const S = { booted: false, state: null, me: null, meta: null, view: 'dashboard', accessTab: 'admins', subFormat: 'links' };
+
+  async function api(method, path, body) {
+    const opts = { method, credentials: 'same-origin', headers: {} };
+    if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    let resp;
+    try { resp = await fetch(path, opts); } catch (e) { throw new Error(t('Network error')); }
+    let data = null;
+    try { data = await resp.json(); } catch (e) { /* ignore */ }
+    if (!resp.ok) {
+      const err = new Error((data && data.error) || ('HTTP ' + resp.status));
+      err.status = resp.status; err.data = data;
+      throw err;
+    }
+    return data;
   }
 
-  // ---------- icons ----------
-  const IC = {
-    dash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-    users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.8c2 .7 3.2 2.4 3.6 5.2"/></svg>',
-    nodes: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1" fill="currentColor"/><circle cx="7" cy="16.5" r="1" fill="currentColor"/></svg>',
-    settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09c0 .68.4 1.3 1.03 1.56a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.26.63.88 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1z"/></svg>',
-    user: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.2 8-6.2s7 2 8 6.2"/></svg>',
-  };
+  function toast(msg, type = 'ok') {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    $('#toast-root').appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+  async function copyText(text, okMsg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      toast(okMsg || t('Copied'));
+    } catch (e) { toast(String(text), 'ok'); }
+  }
 
-  // ---------- format helpers ----------
+  // ---------- formatting ----------
   const KB = 1024, MB = KB * 1024, GB = MB * 1024, TB = GB * 1024;
-
   function fmtBytes(n) {
     n = Number(n) || 0;
     if (n <= 0) return '0';
@@ -45,777 +141,1072 @@
     if (n >= KB) return (n / KB).toFixed(0) + ' KB';
     return n + ' B';
   }
-  function fmtDate(ts) {
-    if (!ts) return 'بدون انقضا';
-    try { return new Date(ts * 1000).toLocaleDateString('fa-IR'); } catch (e) { return new Date(ts * 1000).toLocaleDateString(); }
-  }
-  function fmtDateTime(ts) {
-    if (!ts) return '—';
-    try { return new Date(ts * 1000).toLocaleString('fa-IR'); } catch (e) { return new Date(ts * 1000).toLocaleString(); }
-  }
-  function fmtRelative(ts) {
-    if (!ts) return 'هرگز';
+  const loc = () => (lang === 'fa' ? 'fa-IR' : 'en-GB');
+  function fmtDate(ts) { if (!ts) return t('Never'); try { return new Date(ts * 1000).toLocaleDateString(loc()); } catch (e) { return '—'; } }
+  function fmtDateTime(ts) { if (!ts) return '—'; try { return new Date(ts * 1000).toLocaleString(loc()); } catch (e) { return '—'; } }
+  function fmtRel(ts) {
+    if (!ts) return t('Never');
     const d = Math.floor(Date.now() / 1000) - ts;
-    if (d < 60) return 'همین الان';
-    if (d < 3600) return Math.floor(d / 60) + ' دقیقه پیش';
-    if (d < 86400) return Math.floor(d / 3600) + ' ساعت پیش';
-    return Math.floor(d / 86400) + ' روز پیش';
+    if (d < 60) return t('Just now');
+    if (d < 3600) return Math.floor(d / 60) + (lang === 'fa' ? ' دقیقه پیش' : 'm ago');
+    if (d < 86400) return Math.floor(d / 3600) + (lang === 'fa' ? ' ساعت پیش' : 'h ago');
+    return Math.floor(d / 86400) + (lang === 'fa' ? ' روز پیش' : 'd ago');
   }
+  function fmtUptime(sec) {
+    sec = Number(sec) || 0;
+    if (sec <= 0) return '—';
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+    return (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
+  }
+  function canWrite() { return S.me && S.me.role !== 'viewer'; }
+  function isOwner() { return S.me && S.me.role === 'owner'; }
+
   function userStatus(u) {
-    const now = Date.now() / 1000;
-    if (!u.enabled) return { cls: 'gray', text: 'غیرفعال' };
-    if (u.expire_at && u.expire_at <= now) return { cls: 'amber', text: 'منقضی' };
-    if (u.data_limit_bytes > 0 && u.used >= u.data_limit_bytes) return { cls: 'red', text: 'اتمام حجم' };
-    return { cls: 'green', text: 'فعال' };
-  }
-
-  function toast(msg, type = 'ok') {
-    const root = $('#toast-root');
-    const el = document.createElement('div');
-    el.className = 'toast ' + type;
-    el.textContent = msg;
-    root.appendChild(el);
-    setTimeout(() => { el.remove(); }, 3500);
-  }
-
-  async function copyText(text) {
-    text = String(text ?? '');
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      }
-      toast('در کلیپ‌بورد کپی شد');
-    } catch (e) {
-      toast('کپی ناموفق بود؛ متن را دستی انتخاب کنید', 'err');
+    if (!u.enabled) return { cls: 'gray', text: t('Disabled') };
+    if (!u.active) {
+      if (u.expire_at && u.expire_at <= Date.now() / 1000) return { cls: 'amber', text: t('Expired') };
+      return { cls: 'red', text: t('Inactive') };
     }
+    return { cls: 'green', text: t('Active') };
   }
+  function badge(cls, text) { return `<span class="badge ${cls}">${esc(text)}</span>`; }
 
-  // ---------- api ----------
-  async function api(method, path, body) {
-    const opt = { method, credentials: 'same-origin', headers: {} };
-    if (body !== undefined) {
-      opt.headers['Content-Type'] = 'application/json';
-      opt.body = JSON.stringify(body);
-    }
-    let res;
-    try {
-      res = await fetch(path, opt);
-    } catch (e) {
-      throw new Error('ارتباط با سرور برقرار نشد');
-    }
-    const text = await res.text();
-    let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch (e) { /* ignore */ }
-    if (!res.ok) {
-      const err = new Error((data && data.error) || ('خطای سرور (' + res.status + ')'));
-      err.status = res.status;
-      throw err;
-    }
-    return data;
-  }
-
-  function panelBase() {
-    if (S.settings && S.settings.panel_base_url) return S.settings.panel_base_url.replace(/\/+$/, '');
-    return location.origin;
-  }
-  function subURL(u, format) {
-    let url = panelBase() + u.sub_path;
-    if (format) url += '?format=' + format;
-    return url;
-  }
-
-  // ================= AUTH VIEWS =================
-
-  function authShell(inner) {
-    return `<div class="auth-wrap"><div class="auth-card">
-      <div class="auth-brand"><img src="/icon.svg" alt="SpeedVPN"><div><h1>SpeedVPN</h1><small>پنل مدیریت اکانت‌های VPN</small></div></div>
-      ${inner}
-    </div></div>`;
-  }
-
-  function renderSetup() {
-    const params = new URLSearchParams(location.search);
-    const token = params.get('token') || '';
-    $('#app').innerHTML = authShell(`
-      <p class="auth-sub">راه‌اندازی اولیه: حساب مدیر اصلی را بسازید. توکن راه‌اندازی در خروجی اسکریپت نصب و فایل <span class="mono">setup_token.txt</span> چاپ شده است.</p>
-      <div id="auth-err"></div>
-      <form id="setup-form" autocomplete="off">
-        <div class="field"><label>توکن راه‌اندازی</label><input type="text" id="su-token" class="ltr" value="${esc(token)}" placeholder="setup token" required></div>
-        <div class="field"><label>نام کاربری مدیر</label><input type="text" id="su-user" class="ltr" placeholder="admin" required maxlength="32"></div>
-        <div class="field"><label>رمز عبور (حداقل ۸ کاراکتر)</label><input type="password" id="su-pass" required minlength="8"></div>
-        <div class="field"><label>تکرار رمز عبور</label><input type="password" id="su-pass2" required minlength="8"></div>
-        <button type="submit" class="btn btn-primary btn-block">ساخت حساب و ورود</button>
-      </form>
-    `);
-    $('#setup-form').addEventListener('submit', async (e) => {
+  // ---------- modal helpers ----------
+  function modal({ title, body, submit, wide, onSubmit, hideSubmit }) {
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-back"><div class="modal ${wide ? 'wide' : ''}"><h3>${esc(title)}</h3>
+      <form id="modal-form" autocomplete="off">${body}<div class="err" id="modal-err"></div>
+      <div class="modal-foot"><button type="button" class="btn" id="modal-cancel">${esc(t('Cancel'))}</button>${hideSubmit ? '' : `<button type="submit" class="btn btn-primary" id="modal-ok">${esc(submit || t('Save'))}</button>`}</div>
+      </form></div></div>`;
+    const back = $('.modal-back', root);
+    const form = $('#modal-form', root);
+    const err = $('#modal-err', root);
+    const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    const cancelBtn = $('#modal-cancel', root);
+    if (cancelBtn) cancelBtn.onclick = close;
+    back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errBox = $('#auth-err');
-      errBox.innerHTML = '';
-      const tokenV = $('#su-token').value.trim();
-      const username = $('#su-user').value.trim();
-      const password = $('#su-pass').value;
-      if (password !== $('#su-pass2').value) {
-        errBox.innerHTML = '<div class="error-box">تکرار رمز عبور مطابقت ندارد</div>';
-        return;
-      }
+      err.textContent = '';
+      const okBtn = $('#modal-ok', root);
+      if (okBtn) okBtn.disabled = true;
       try {
-        const res = await api('POST', '/api/setup', { token: tokenV, username, password });
-        S.setupDone = true;
-        S.authed = true;
-        S.username = res.username;
-        history.replaceState(null, '', '/');
-        toast('پنل با موفقیت راه‌اندازی شد');
-        await refreshAll();
-        if (S.authed) renderApp();
-      } catch (err) {
-        errBox.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
+        await onSubmit(new FormData(form), form, close);
+        close();
+      } catch (ex) {
+        err.textContent = ex.message || String(ex);
+      } finally {
+        if (okBtn) okBtn.disabled = false;
       }
+    });
+    return { close, form };
+  }
+  function confirmModal(onYes) {
+    modal({
+      title: t('Confirm delete?'),
+      body: `<p class="muted">${esc(t('This action cannot be undone.'))}</p>`,
+      submit: t('Yes, delete'),
+      onSubmit: async () => { await onYes(); },
     });
   }
 
-  function renderLogin() {
-    S.authed = false;
-    $('#app').innerHTML = authShell(`
-      <p class="auth-sub">برای ورود به پنل، نام کاربری و رمز عبور مدیر را وارد کنید.</p>
-      <div id="auth-err"></div>
-      <form id="login-form" autocomplete="off">
-        <div class="field"><label>نام کاربری</label><input type="text" id="lg-user" class="ltr" required autofocus></div>
-        <div class="field"><label>رمز عبور</label><input type="password" id="lg-pass" required></div>
-        <button type="submit" class="btn btn-primary btn-block">ورود به پنل</button>
+  // ---------- form builders ----------
+  function field(name, label, inputHtml, hint) {
+    return `<div class="field"><label>${esc(t(label))}</label>${inputHtml}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</div>`;
+  }
+  function fInput(name, label, value = '', attrs = '') {
+    return field(name, label, `<input name="${esc(name)}" value="${esc(value ?? '')}" ${attrs}>`);
+  }
+  function fNum(name, label, value = '', attrs = '') {
+    return field(name, label, `<input type="number" name="${esc(name)}" value="${esc(value ?? '')}" ${attrs}>`);
+  }
+  function fSelect(name, label, options, value = '') {
+    const html = options.map((o) => {
+      const [v, l] = Array.isArray(o) ? o : [o, o];
+      return `<option value="${esc(v)}" ${String(v) === String(value ?? '') ? 'selected' : ''}>${esc(l === v ? (v === '' ? '—' : v) : l)}</option>`;
+    }).join('');
+    return field(name, label, `<select name="${esc(name)}">${html}</select>`);
+  }
+  function fCheck(name, label, checked) {
+    return `<label class="check"><input type="checkbox" name="${esc(name)}" ${checked ? 'checked' : ''}> ${esc(t(label))}</label>`;
+  }
+  function fTextarea(name, label, value = '', attrs = '') {
+    return field(name, label, `<textarea name="${esc(name)}" ${attrs}>${esc(value ?? '')}</textarea>`);
+  }
+  function fdGet(fd, k) { const v = fd.get(k); return v == null ? '' : String(v).trim(); }
+  function fdNum(fd, k) { const v = parseInt(fdGet(fd, k), 10); return Number.isFinite(v) ? v : 0; }
+  function fdInt64(fd, k) { const v = parseInt(fdGet(fd, k), 10); return Number.isFinite(v) ? v : 0; }
+
+  // ---------- auth screens ----------
+  async function boot() {
+    applyDir();
+    try {
+      S.state = await api('GET', '/api/state');
+    } catch (e) {
+      $('#app').innerHTML = `<div class="auth-wrap"><div class="auth-card"><div class="err">${esc(e.message)}</div></div></div>`;
+      return;
+    }
+    if (!localStorage.getItem('svp_lang') && S.state.language) lang = S.state.language === 'fa' ? 'fa' : 'en';
+    applyDir();
+    S.booted = true;
+    if (S.state.authenticated) {
+      S.me = { username: S.state.username, role: S.state.role || 'admin' };
+      await enterApp();
+    } else {
+      bootAuth();
+    }
+  }
+
+  function bootAuth() {
+    const app = $('#app');
+    if (!S.state.setup_done) {
+      app.innerHTML = `<div class="auth-wrap"><div class="auth-card">
+        <div class="auth-brand"><img src="/icon.svg" alt=""><div><h1>SpeedVPN</h1><small>${esc(t('Initial setup'))}</small></div></div>
+        <p class="auth-sub">${esc(t('Enter the setup token printed by the installer and create the owner account.'))}</p>
+        <form id="setup-form">
+          ${fInput('token', 'Setup token', '', 'required')}
+          ${fInput('username', 'Username', '', 'required minlength="3"')}
+          ${fInput('password', 'Password', '', 'type="password" required minlength="8"')}
+          <div class="err" id="auth-err"></div>
+          <button class="btn btn-primary btn-block" type="submit">${esc(t('Create owner account'))}</button>
+        </form>
+        <div class="auth-foot">${langSwitch()}</div>
+      </div></div>`;
+      $('#setup-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          await api('POST', '/api/setup', { token: fdGet(fd, 'token'), username: fdGet(fd, 'username'), password: fdGet(fd, 'password') });
+          S.me = { username: fdGet(fd, 'username'), role: 'owner' };
+          S.state.setup_done = true; S.state.authenticated = true;
+          await enterApp();
+        } catch (ex) { $('#auth-err').textContent = ex.message; }
+      });
+      return;
+    }
+    app.innerHTML = `<div class="auth-wrap"><div class="auth-card">
+      <div class="auth-brand"><img src="/icon.svg" alt=""><div><h1>SpeedVPN</h1><small>${esc(S.state.sub_title || 'VPN Panel')}</small></div></div>
+      <p class="auth-sub">${esc(t('Sign in'))}</p>
+      <form id="login-form">
+        ${fInput('username', 'Username', '', 'required autocomplete="username"')}
+        ${fInput('password', 'Password', '', 'type="password" required autocomplete="current-password"')}
+        <div id="totp-wrap" style="display:none">${fInput('totp', 'Two-factor code', '', 'inputmode="numeric" autocomplete="one-time-code"')}</div>
+        <div class="err" id="auth-err"></div>
+        <button class="btn btn-primary btn-block" type="submit">${esc(t('Sign in'))}</button>
       </form>
-    `);
+      <div class="auth-foot">${langSwitch()}</div>
+    </div></div>`;
     $('#login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const errBox = $('#auth-err');
-      errBox.innerHTML = '';
+      const fd = new FormData(e.target);
+      const err = $('#auth-err');
+      err.textContent = '';
       try {
-        const res = await api('POST', '/api/login', { username: $('#lg-user').value.trim(), password: $('#lg-pass').value });
-        S.authed = true;
-        S.username = res.username;
-        S.view = 'dashboard';
-        await refreshAll();
-        if (S.authed) renderApp();
-      } catch (err) {
-        errBox.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
+        const res = await api('POST', '/api/login', { username: fdGet(fd, 'username'), password: fdGet(fd, 'password'), totp: fdGet(fd, 'totp') });
+        S.me = { username: res.username, role: res.role || 'admin' };
+        S.state.authenticated = true;
+        await enterApp();
+      } catch (ex) {
+        if (ex.data && ex.data.totp_required) { $('#totp-wrap').style.display = ''; }
+        err.textContent = ex.message === 'invalid username or password' ? t('Invalid credentials') : ex.message;
       }
     });
   }
 
-  async function doLogout() {
-    try { await api('POST', '/api/logout'); } catch (e) { /* ignore */ }
-    S.authed = false;
-    closeModal();
-    renderLogin();
-    toast('از حساب خارج شدید');
-  }
+  const NAV = [
+    { group: 'Overview', items: [['dashboard', 'Dashboard', '▦']] },
+    { group: 'Network', items: [['nodes', 'Nodes', '▤'], ['inbounds', 'Inbounds', '⇄'], ['tunnels', 'Tunnels', '⇢'], ['services', 'Services', '♥']] },
+    { group: 'Management', items: [['users', 'Users', '☺'], ['plans', 'Plans', '★'], ['certificates', 'Certificates', '⛨'], ['templates', 'Templates', '❖']] },
+    { group: 'System', items: [['access', 'Access', '⚿'], ['settings', 'Settings', '⚙']] },
+  ];
 
-  // ================= APP SHELL =================
-
-  async function refreshAll() {
-    try {
-      const [dash, users, nodes, settings] = await Promise.all([
-        api('GET', '/api/dashboard'),
-        api('GET', '/api/users'),
-        api('GET', '/api/nodes'),
-        api('GET', '/api/settings'),
-      ]);
-      S.dash = dash;
-      S.users = users;
-      S.nodes = nodes;
-      S.settings = settings;
-    } catch (err) {
-      if (err.status === 401) {
-        S.authed = false;
-        closeModal();
-        renderLogin();
-        return;
-      }
-      toast(err.message, 'err');
-    }
-  }
-
-  async function go(view) {
-    S.view = view;
-    await refreshAll();
-    if (S.authed) renderApp();
-  }
-
-  function navBtn(view, label, icon) {
-    return `<button class="${S.view === view ? 'active' : ''}" data-action="nav" data-view="${view}"><i class="ico">${icon}</i><span>${label}</span></button>`;
-  }
-
-  function renderApp() {
-    if (!S.authed) return;
+  function renderShell() {
+    const navHtml = NAV.map((g) => `<div class="group">${esc(t(g.group))}</div>` + g.items.map(([id, label, ico]) =>
+      `<button type="button" data-view="${id}" class="${S.view === id ? 'active' : ''}"><span class="ico">${ico}</span><span>${esc(t(label))}</span></button>`).join('')).join('');
     $('#app').innerHTML = `
-      <div class="layout">
-        <aside class="sidebar">
-          <div class="side-brand"><img src="/icon.svg" alt=""><div><b>SpeedVPN</b><span>پنل مدیریت</span></div></div>
-          <nav class="nav">
-            ${navBtn('dashboard', 'داشبورد', IC.dash)}
-            ${navBtn('users', 'کاربران', IC.users)}
-            ${navBtn('nodes', 'نودها', IC.nodes)}
-            ${navBtn('settings', 'تنظیمات', IC.settings)}
-          </nav>
-          <div class="side-foot">
-            <div class="side-user">${IC.user}<span>مدیر: <b>${esc(S.username)}</b></span></div>
-            <button class="btn btn-sm" data-action="logout">خروج از حساب</button>
-          </div>
-        </aside>
-        <main class="main" id="main">${viewHtml()}</main>
-      </div>`;
-    bindView();
-  }
-
-  function viewHtml() {
-    switch (S.view) {
-      case 'users': return viewUsers();
-      case 'nodes': return viewNodes();
-      case 'settings': return viewSettings();
-      default: return viewDashboard();
-    }
-  }
-
-  // ================= DASHBOARD =================
-
-  function viewDashboard() {
-    const d = S.dash || { users_total: 0, users_active: 0, users_inactive: 0, nodes_total: 0, nodes_online: 0, traffic_up: 0, traffic_down: 0, nodes: [], top_users: [] };
-    const totalTraffic = (d.traffic_up || 0) + (d.traffic_down || 0);
-    const nodesRows = d.nodes.length
-      ? d.nodes.map((n) => `
-        <div class="row" style="padding:9px 0;border-bottom:1px solid rgba(36,48,73,.5)">
-          <span class="dot ${n.online ? 'on' : 'off'}"></span>
-          <div class="grow"><b>${esc(n.name)}</b><div class="small muted ltr">${esc(n.address)}:${n.port}</div></div>
-          <div class="small muted">${fmtBytes(n.used_up + n.used_down)}</div>
-          <span class="badge ${n.online ? 'green' : 'gray'}">${n.online ? 'آنلاین' : 'آفلاین'}</span>
-        </div>`).join('')
-      : `<div class="empty"><div class="big">🛰️</div><p>هنوز نودی اضافه نشده است. برای شروع اولین نود را بسازید.</p><button class="btn btn-primary" data-action="node-add">افزودن نود</button></div>`;
-
-    const topRows = d.top_users.length && d.top_users.some((u) => u.used > 0)
-      ? `<div class="table-wrap"><table class="tbl">
-          <thead><tr><th>کاربر</th><th>مصرف</th><th>سهم از کل</th></tr></thead>
-          <tbody>${d.top_users.map((u) => {
-            const pct = totalTraffic > 0 ? Math.round((u.used / totalTraffic) * 100) : 0;
-            return `<tr><td class="name-cell"><b>${esc(u.name)}</b>${u.note ? `<small>${esc(u.note)}</small>` : ''}</td><td>${fmtBytes(u.used)}</td><td><div class="row"><div class="progress grow"><i style="width:${pct}%"></i></div><span class="small muted">${pct}%</span></div></td></tr>`;
-          }).join('')}</tbody>
-        </table></div>`
-      : `<div class="empty" style="padding:26px 16px">هنوز مصرفی ثبت نشده است.</div>`;
-
-    return `
-      <div class="page-head">
-        <div><h2>داشبورد</h2><p>نمای کلی پنل ${esc((S.settings && S.settings.sub_title) || 'SpeedVPN')}</p></div>
-        <div class="row">
-          <button class="btn" data-action="user-add">+ کاربر جدید</button>
-          <button class="btn btn-primary" data-action="node-add">+ نود جدید</button>
-        </div>
+      <div class="topbar">
+        <div class="top-brand"><img src="/icon.svg" alt=""><div><b>SpeedVPN</b><br><span>${esc(S.state.sub_title || 'Panel')} · v${esc(S.state.version || '')}</span></div></div>
+        <div class="top-spacer"></div>
+        ${langSwitch()}
+        <div class="top-user"><span class="badge gray">${esc(S.me.username)} · ${esc(t(S.me.role === 'owner' ? 'Owner' : S.me.role === 'viewer' ? 'Viewer' : 'Admin'))}</span><button type="button" class="btn btn-sm" id="logout-btn">${esc(t('Sign out'))}</button></div>
       </div>
+      <div class="shell">
+        <aside class="side"><nav class="nav">${navHtml}</nav></aside>
+        <main class="main" id="page"></main>
+      </div>`;
+    $$('.nav [data-view]').forEach((b) => b.addEventListener('click', () => { location.hash = '#/' + b.dataset.view; }));
+    $('#logout-btn').addEventListener('click', async () => {
+      try { await api('POST', '/api/logout'); } catch (e) { /* ignore */ }
+      S.me = null; S.state.authenticated = false; location.hash = ''; bootAuth();
+    });
+  }
+  function refreshNav() {
+    $$('.nav [data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === S.view));
+  }
+  function parseHash() {
+    const v = (location.hash || '').replace(/^#\/?/, '');
+    return NAV.some((g) => g.items.some(([id]) => id === v)) ? v : 'dashboard';
+  }
+  async function enterApp() {
+    try { S.meta = await api('GET', '/api/meta'); } catch (e) { S.meta = { protocols: [], formats: [], templates: [], ss_methods: [] }; }
+    S.view = parseHash();
+    window.addEventListener('hashchange', () => {
+      const v = parseHash();
+      if (v !== S.view) { S.view = v; refreshNav(); showPage(); }
+    });
+    renderShell();
+    await showPage();
+  }
+
+  const PAGES = {};
+  function pageError(el, e) {
+    el.innerHTML = `<div class="card"><div class="err">${esc(e.message || String(e))}</div></div>`;
+  }
+
+  // ---------- Dashboard ----------
+  PAGES.dashboard = async (el) => {
+    const d = await api('GET', '/api/dashboard');
+    const stat = (k, v, s) => `<div class="stat"><div class="k">${esc(t(k))}</div><div class="v">${esc(v)}</div>${s ? `<div class="s">${esc(s)}</div>` : ''}</div>`;
+    const nodesRows = (d.nodes || []).map((n) => `<tr>
+      <td><b>${esc(n.name)}</b></td><td class="mono">${esc(n.address)}:${n.port}</td>
+      <td>${n.online ? badge('green', t('Online')) : badge('gray', t('Offline'))}</td>
+      <td>${n.inbounds_count}</td><td class="mono">${esc(n.node_version || '—')}</td>
+      <td>${fmtBytes(n.used_up + n.used_down)}</td></tr>`).join('') || `<tr><td colspan="6" class="empty">${esc(t('No nodes yet'))}</td></tr>`;
+    const userRows = (row) => row.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${fmtBytes(u.used)}</td><td>${u.data_limit_bytes > 0 ? fmtBytes(u.data_limit_bytes) : t('Unlimited')}</td><td>${fmtDate(u.expire_at)}</td></tr>`).join('');
+    const audit = (d.recent_audit || []).map((a) => `<tr><td class="small nowrap">${fmtRel(a.time)}</td><td>${esc(a.user)}</td><td><span class="badge gray mono">${esc(a.action)}</span></td><td class="small muted">${esc(a.detail)}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">${esc(t('No data'))}</td></tr>`;
+    const healthTotal = (d.service_ok || 0) + (d.service_failed || 0) + (d.service_unknown || 0);
+    el.innerHTML = `
+      <div class="page-head"><div><h2>${esc(t('Dashboard'))}</h2><p>${esc(S.state.sub_title || 'SpeedVPN')} · ${esc(t('Overview'))}</p></div></div>
       <div class="stats">
-        <div class="stat blue"><div class="label">کاربران فعال</div><div class="value">${d.users_active} <span class="muted" style="font-size:13px;font-weight:400">از ${d.users_total}</span></div><div class="hint">${d.users_inactive} کاربر غیرفعال یا منقضی</div></div>
-        <div class="stat green"><div class="label">نودهای آنلاین</div><div class="value">${d.nodes_online} <span class="muted" style="font-size:13px;font-weight:400">از ${d.nodes_total}</span></div><div class="hint">${d.nodes_online > 0 ? 'ارتباط پنل با نودها برقرار است' : 'هیچ نودی متصل نیست'}</div></div>
-        <div class="stat"><div class="label">کل ترافیک مصرفی</div><div class="value">${fmtBytes(totalTraffic)}</div><div class="hint">آپلود ${fmtBytes(d.traffic_up)} · دانلود ${fmtBytes(d.traffic_down)}</div></div>
-        <div class="stat amber"><div class="label">اکانت‌های غیرفعال</div><div class="value">${d.users_inactive}</div><div class="hint">غیرفعال، منقضی یا اتمام حجم</div></div>
+        ${stat('Total users', d.users_total, `${d.users_active} ${t('Active')} · ${d.users_inactive} ${t('Inactive')}`)}
+        ${stat('Online users', d.users_online)}
+        ${stat('Nodes online', `${d.nodes_online}/${d.nodes_total}`)}
+        ${stat('Inbounds enabled', `${d.inbounds_enabled}/${d.inbounds_total}`)}
+        ${stat('Templates', d.templates_total + (d.certificates ? ` · ${d.certificates} ${t('Certificates')}` : ''))}
+        ${stat('Traffic', fmtBytes((d.traffic_up || 0) + (d.traffic_down || 0)), `↑ ${fmtBytes(d.traffic_up)} · ↓ ${fmtBytes(d.traffic_down)}`)}
       </div>
       <div class="grid2">
-        <div class="card">
-          <div class="row mb"><h3 style="margin:0">وضعیت نودها</h3><button class="btn btn-sm right" data-action="nav" data-view="nodes">مدیریت نودها</button></div>
-          ${nodesRows}
+        <div class="card"><h3>${esc(t('Fleet'))}</h3><div class="table-wrap"><table>
+          <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Address'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Inbounds'))}</th><th>${esc(t('Version'))}</th><th>${esc(t('Used'))}</th></tr></thead>
+          <tbody>${nodesRows}</tbody></table></div></div>
+        <div class="card"><h3>${esc(t('Service health'))}</h3>
+          <div class="row mb">${badge('green', `${t('Healthy')}: ${d.service_ok || 0}`)}${badge('red', `${t('Failed')}: ${d.service_failed || 0}`)}${badge('gray', `${t('Unknown')}: ${d.service_unknown || 0}`)}</div>
+          <div class="bar"><i style="width:${healthTotal ? Math.round((d.service_ok || 0) * 100 / healthTotal) : 0}%"></i></div>
+          <div class="row mt"><a href="#/services" class="btn btn-sm">${esc(t('Services'))}</a></div>
         </div>
-        <div class="card">
-          <h3>پرمصرف‌ترین کاربران</h3>
-          ${topRows}
-        </div>
-      </div>`;
-  }
-
-  // ================= USERS =================
-
-  function viewUsers() {
-    const rows = S.users.length
-      ? S.users.map((u) => {
-          const st = userStatus(u);
-          const limit = u.data_limit_bytes;
-          const used = u.used;
-          let pct = 0, pcls = '';
-          if (limit > 0) {
-            pct = Math.min(100, Math.round((used / limit) * 100));
-            if (pct >= 100) pcls = 'full'; else if (pct >= 80) pcls = 'warn';
-          }
-          let expTxt = 'بدون انقضا';
-          if (u.expire_at) {
-            const dl = Math.ceil((u.expire_at - Date.now() / 1000) / 86400);
-            expTxt = `${fmtDate(u.expire_at)}${dl > 0 ? ` <span class="small muted">(${dl} روز)</span>` : ''}`;
-          }
-          return `<tr>
-            <td class="name-cell"><b>${esc(u.name)}</b>${u.note ? `<small>${esc(u.note)}</small>` : ''}</td>
-            <td>
-              <div class="small">${fmtBytes(used)} ${limit > 0 ? '/ ' + fmtBytes(limit) : '/ نامحدود'}</div>
-              ${limit > 0 ? `<div class="progress ${pcls}" style="margin-top:4px"><i style="width:${pct}%"></i></div>` : ''}
-            </td>
-            <td>${expTxt}</td>
-            <td><span class="badge ${st.cls}">${st.text}</span></td>
-            <td>
-              <div class="row" style="gap:5px;flex-wrap:nowrap">
-                ${copyBtn('کپی لینک', subURL(u))}
-                ${copyBtn('Clash', subURL(u, 'clash'))}
-                ${copyBtn('Sing-box', subURL(u, 'singbox'))}
-              </div>
-            </td>
-            <td>
-              <div class="row" style="gap:5px;flex-wrap:nowrap">
-                <button class="btn btn-sm" data-action="user-edit" data-id="${u.id}">ویرایش</button>
-                <button class="btn btn-sm" data-action="user-reset" data-id="${u.id}" title="صفر کردن مصرف">ریست</button>
-                <button class="btn btn-sm btn-danger" data-action="user-del" data-id="${u.id}">حذف</button>
-              </div>
-            </td>
-          </tr>`;
-        }).join('')
-      : '';
-    return `
-      <div class="page-head">
-        <div><h2>کاربران</h2><p>${S.users.length} کاربر ثبت شده است</p></div>
-        <button class="btn btn-primary" data-action="user-add">+ افزودن کاربر</button>
       </div>
-      ${S.users.length
-        ? `<div class="card" style="padding:6px 14px"><div class="table-wrap"><table class="tbl">
-            <thead><tr><th>کاربر</th><th>مصرف / سقف</th><th>انقضا</th><th>وضعیت</th><th>لینک اشتراک</th><th>عملیات</th></tr></thead>
-            <tbody>${rows}</tbody></table></div></div>`
-        : `<div class="empty"><div class="big">👤</div><p>هنوز کاربری نساخته‌اید. اولین کاربر را اضافه کنید.</p><button class="btn btn-primary" data-action="user-add">افزودن کاربر</button></div>`}
-      <div class="info-box mt">لینک اشتراک هر کاربر را در برنامه‌های v2rayN، Clash/Mihomo، sing-box یا Streisand وارد کنید. فرمت‌های Clash و Sing-box به‌صورت خودکار بر اساس برنامه تشخیص داده می‌شوند.</div>`;
-  }
+      <div class="grid2 mt">
+        <div class="card"><h3>${esc(t('Top users'))}</h3><div class="table-wrap"><table>
+          <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Used'))}</th><th>${esc(t('Data limit (GB)'))}</th><th>${esc(t('Expiry'))}</th></tr></thead>
+          <tbody>${userRows(d.top_users || []) || `<tr><td colspan="4" class="empty">${esc(t('No users yet'))}</td></tr>`}</tbody></table></div></div>
+        <div class="card"><h3>${esc(t('Recent users'))}</h3><div class="table-wrap"><table>
+          <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Used'))}</th><th>${esc(t('Data limit (GB)'))}</th><th>${esc(t('Expiry'))}</th></tr></thead>
+          <tbody>${userRows(d.recent_users || []) || `<tr><td colspan="4" class="empty">${esc(t('No users yet'))}</td></tr>`}</tbody></table></div></div>
+      </div>
+      <div class="card mt"><h3>${esc(t('Recent activity'))}</h3><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Time'))}</th><th>${esc(t('Who'))}</th><th>${esc(t('Action'))}</th><th>${esc(t('Detail'))}</th></tr></thead>
+        <tbody>${audit}</tbody></table></div></div>`;
+  };
 
-  function openUserModal(u) {
-    const isEdit = !!u;
+  // ---------- Nodes ----------
+  PAGES.nodes = async (el) => {
+    const nodes = await api('GET', '/api/nodes');
+    const rows = nodes.map((n) => `<tr>
+      <td><b>${esc(n.name)}</b>${n.remote_host ? `<div class="small muted">${esc(n.remote_host)}</div>` : ''}</td>
+      <td class="mono">${esc(n.address)}:${n.port}</td>
+      <td>${n.online ? badge('green', t('Online')) : badge('gray', t('Offline'))}<div class="small muted">${n.last_seen ? fmtRel(n.last_seen) : ''}</div></td>
+      <td>${esc(n.node_version || '—')}</td>
+      <td>${n.inbounds_count}</td>
+      <td class="small">↑ ${fmtBytes(n.used_up)}<br>↓ ${fmtBytes(n.used_down)}</td>
+      <td><div class="row">
+        <button class="btn btn-sm" data-act="install" data-id="${n.id}">${esc(t('Install command'))}</button>
+        ${canWrite() ? `<button class="btn btn-sm" data-act="edit" data-id="${n.id}">${esc(t('Edit'))}</button>
+        <button class="btn btn-sm" data-act="rotate" data-id="${n.id}">${esc(t('Rotate token'))}</button>
+        <button class="btn btn-sm" data-act="reset" data-id="${n.id}">${esc(t('Reset traffic'))}</button>
+        <button class="btn btn-sm btn-danger" data-act="del" data-id="${n.id}">${esc(t('Delete'))}</button>` : ''}
+      </div></td></tr>`).join('') || `<tr><td colspan="7" class="empty">${esc(t('No nodes yet'))}</td></tr>`;
+
+    el.innerHTML = `
+      <div class="page-head"><div><h2>${esc(t('Nodes'))}</h2><p>${esc(t('Nodes'))}: ${nodes.length}</p></div>
+        ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-node">＋ ${esc(t('Add node'))}</button></div>` : ''}</div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Address'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Version'))}</th><th>${esc(t('Inbounds'))}</th><th>${esc(t('Used'))}</th><th>${esc(t('Actions'))}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+
+    const byId = Object.fromEntries(nodes.map((n) => [String(n.id), n]));
+    const openForm = (n) => {
+      modal({
+        title: n ? t('Edit') + ' · ' + n.name : t('Add node'),
+        body: `
+          ${fInput('name', 'Name', n ? n.name : '', 'required')}
+          ${fInput('address', 'Address', n ? n.address : '', 'required placeholder="203.0.113.10"')}
+          <div class="field-row">${fNum('port', 'Port', n ? n.port : 443, 'min="1" max="65535"')}${fInput('sni', 'SNI', n ? n.sni : 'www.yahoo.com')}</div>
+          ${fInput('flow', 'Flow', n ? n.flow : '', 'placeholder="xtls-rprx-vision"')}
+          ${fCheck('enabled', 'Enabled', n ? n.enabled : true)}
+          ${!n ? fCheck('no_default_inbound', 'Do not create a default VLESS Reality inbound', false) : ''}`,
+        onSubmit: async (fd) => {
+          const body = {
+            name: fdGet(fd, 'name'), address: fdGet(fd, 'address'), port: fdNum(fd, 'port') || 443,
+            sni: fdGet(fd, 'sni'), flow: fdGet(fd, 'flow'), enabled: fd.get('enabled') === 'on',
+            no_default_inbound: fd.get('no_default_inbound') === 'on',
+          };
+          if (n) await api('PUT', '/api/nodes/' + n.id, body); else await api('POST', '/api/nodes', body);
+          toast(t('Saved')); showPage();
+        },
+      });
+    };
+
+    const addBtn = $('#add-node', el);
+    if (addBtn) addBtn.onclick = () => openForm(null);
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const n = byId[b.dataset.id];
+      if (!n) return;
+      const act = b.dataset.act;
+      if (act === 'edit') openForm(n);
+      else if (act === 'install') {
+        modal({ title: t('Install command'), submit: t('Close'), hideSubmit: true,
+          body: `<p class="muted small">${esc(n.name)} · ${esc(n.address)}</p><textarea class="mono" rows="5" readonly onclick="this.select()">${esc(n.install_command)}</textarea>`,
+          onSubmit: async () => {} });
+      } else if (act === 'rotate') {
+        confirmModal(async () => { await api('POST', `/api/nodes/${n.id}/rotate-token`); toast(t('Done')); showPage(); });
+      } else if (act === 'reset') {
+        confirmModal(async () => { await api('POST', `/api/nodes/${n.id}/reset-traffic`); toast(t('Done')); showPage(); });
+      } else if (act === 'del') {
+        confirmModal(async () => { await api('DELETE', '/api/nodes/' + n.id); toast(t('Deleted')); showPage(); });
+      }
+    });
+  };
+
+  // ---------- Inbounds ----------
+  PAGES.inbounds = async (el) => {
+    const [inbounds, nodes, templates, certs] = await Promise.all([
+      api('GET', '/api/inbounds'), api('GET', '/api/nodes'), api('GET', '/api/templates'), api('GET', '/api/certificates'),
+    ]);
+    const protocols = S.meta.protocols || [];
+    const protoById = Object.fromEntries(protocols.map((p) => [p.id, p]));
+    const nodeName = Object.fromEntries(nodes.map((n) => [n.id, n.name]));
+
+    const rows = inbounds.map((ib) => `<tr>
+      <td><b>${esc(ib.name)}</b></td>
+      <td>${esc(nodeName[ib.node_id] || ('#' + ib.node_id))}</td>
+      <td><span class="badge gray">${esc(protoById[ib.protocol] ? protoById[ib.protocol].name : ib.protocol)}</span></td>
+      <td class="small">${esc(ib.engine)}</td>
+      <td class="mono">${ib.port || '—'}</td>
+      <td class="small">${esc(ib.network || '')}${ib.security && ib.security !== 'none' ? ' · ' + esc(ib.security) : ''}</td>
+      <td>${ib.enabled ? badge('green', t('Enabled')) : badge('gray', t('Disabled'))}</td>
+      <td><div class="row">
+        ${canWrite() ? `<button class="btn btn-sm" data-act="edit" data-id="${ib.id}">${esc(t('Edit'))}</button>
+        <button class="btn btn-sm" data-act="rotate" data-id="${ib.id}">${esc(t('Rotate keys'))}</button>
+        <button class="btn btn-sm btn-danger" data-act="del" data-id="${ib.id}">${esc(t('Delete'))}</button>` : ''}
+      </div></td></tr>`).join('') || `<tr><td colspan="8" class="empty">${esc(t('No inbounds yet'))}</td></tr>`;
+
+    el.innerHTML = `
+      <div class="page-head"><div><h2>${esc(t('Inbounds'))}</h2><p>${protocols.length} ${esc(t('Protocol'))} · ${inbounds.length} ${esc(t('Inbounds'))}</p></div>
+        ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-inb">＋ ${esc(t('Add inbound'))}</button></div>` : ''}</div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Node'))}</th><th>${esc(t('Protocol'))}</th><th>${esc(t('Engine'))}</th><th>${esc(t('Port'))}</th><th>${esc(t('Network'))} / ${esc(t('Security'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Actions'))}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+
+    const TPL_FIELDS = ['protocol', 'port', 'network', 'security', 'sni', 'flow', 'path', 'host', 'service_name', 'cert_id', 'encryption',
+      'up_mbps', 'down_mbps', 'obfs_type', 'obfs_password', 'handshake_server', 'handshake_port', 'ss_method', 'shadowtls_version',
+      'snell_version', 'congestion_control', 'naive_udp', 'key', 'extra'];
+
+    const dynamicFields = (ib, onlyProto) => {
+      const proto = ib.protocol || 'vless';
+      const info = protoById[proto] || { networks: ['tcp'], security: ['none'] };
+      const network = ib.network || (info.networks && info.networks[0]) || 'tcp';
+      const security = ib.security || ((info.security || ['none']).includes('none') ? 'none' : (info.security || ['none'])[0]);
+      const isProxyT = ['vless', 'vmess', 'trojan'].includes(proto);
+      const needPath = isProxyT && ['ws', 'httpupgrade', 'http', 'xhttp'].includes(network);
+      let h = '';
+      if (onlyProto) {
+        h += fSelect('network', 'Network', info.networks || ['tcp'], network);
+        h += fSelect('security', 'Security', info.security || ['none'], security);
+      }
+      h += `<div class="field-row">` + fInput('port', 'Port', ib.port || info.default_port || 443, 'type="number" min="1" max="65535"') + fInput('sni', 'SNI', ib.sni || '', 'placeholder="www.example.com"') + `</div>`;
+      if (security === 'tls' || ['naive', 'anytls', 'trusttunnel', 'openconnect'].includes(proto)) {
+        const opts = [['', t('Auto (self-signed)')]].concat(certs.map((c) => [String(c.id), `${c.name} (${fmtDate(c.not_after)})`]));
+        h += fSelect('cert_id', 'Certificate', opts, ib.cert_id || '');
+      }
+      if (security === 'reality') {
+        h += `<div class="field-row">` + fInput('handshake_server', 'Handshake server', ib.handshake_server || '', 'placeholder="www.yahoo.com"') + fInput('handshake_port', 'Handshake port', ib.handshake_port || 443, 'type="number"') + `</div>`;
+      }
+      if (proto === 'vless') {
+        h += `<div class="field-row">` + fSelect('flow', 'Flow', ['', 'xtls-rprx-vision'], ib.flow || '') + fInput('encryption', 'Encryption', ib.encryption || '', `placeholder="VLESS Encryption"`) + `</div>`;
+      }
+      if (network === 'grpc') h += fInput('service_name', 'Service name', ib.service_name || 'grpc');
+      if (needPath || (proto === 'trojan' && ['ws', 'httpupgrade', 'xhttp'].includes(network))) {
+        h += `<div class="field-row">` + fInput('path', 'Path', ib.path || '', 'placeholder="/path"') + fInput('host', 'Host', ib.host || '') + `</div>`;
+      }
+      if (proto === 'shadowsocks') {
+        h += fSelect('ss_method', 'Method', S.meta.ss_methods || [], ib.ss_method || 'chacha20-ietf-poly1305');
+      }
+      if (proto === 'hysteria' || proto === 'hysteria2') {
+        h += `<div class="field-row">` + fNum('up_mbps', 'Up Mbps', ib.up_mbps || 100) + fNum('down_mbps', 'Down Mbps', ib.down_mbps || 100) + `</div>`;
+      }
+      if (proto === 'hysteria2') {
+        h += `<div class="field-row">` + fSelect('obfs_type', 'Obfs type', [['', '—'], ['salamander', 'salamander']], ib.obfs_type || '') + fInput('obfs_password', 'Obfs password', ib.obfs_password || '') + `</div>`;
+      }
+      if (proto === 'tuic') h += fSelect('congestion_control', 'Congestion control', ['bbr', 'cubic', 'new_reno'], ib.congestion_control || 'bbr');
+      if (proto === 'naive') {
+        h += fSelect('congestion_control', 'Congestion control', ['bbr', 'cubic', 'reno'], ib.congestion_control || 'bbr');
+        h += fCheck('naive_udp', 'Naive UDP', !!ib.naive_udp);
+      }
+      if (proto === 'shadowtls') {
+        h += `<div class="field-row">` + fInput('handshake_server', 'Handshake server', ib.handshake_server || 'www.microsoft.com') + fNum('handshake_port', 'Handshake port', ib.handshake_port || 443) + `</div>`;
+      }
+      if (proto === 'snell') {
+        h += `<div class="field-row">` + fSelect('snell_version', 'Snell version', [['5', 'v5'], ['6', 'v6']], String(ib.snell_version || 5)) + fInput('obfs_type', 'Obfs type', ib.obfs_type || '', 'placeholder="http / default"') + `</div>`;
+      }
+      if (proto === 'tailscale') {
+        h += fInput('key', 'Tailscale auth key', ib.key || '', 'placeholder="tskey-auth-…"');
+      } else if (['mtproxy', 'sudoku', 'wireguard', 'snell', 'shadowsocks', 'trusttunnel'].includes(proto)) {
+        h += fInput('key', 'Key (optional)', ib.key || '', 'autocomplete="off"');
+      }
+      if (proto === 'mieru') h += `<p class="muted small">${esc(t('Mieru'))}: TCP / UDP / both</p>`;
+      if (proto === 'openvpn') h += fInput('address', 'Tunnel subnet (CIDR)', (ib.extra && ib.extra.address) || '10.8.0.1/24');
+      return h;
+    };
+
+    const openForm = (ib) => {
+      const editing = !!ib;
+      const init = ib || { node_id: nodes.length ? nodes[0].id : 0, protocol: 'vless', network: 'tcp', security: 'reality', sni: 'www.yahoo.com', enabled: true, port: 443 };
+      const nodeOpts = nodes.map((n) => [String(n.id), n.name]);
+      const protoOpts = protocols.map((p) => [p.id, `${p.name} — ${p.engine}`]);
+      const tplOpts = [['', '—']].concat((templates || []).map((tp) => [tp.key ? 'key:' + tp.key : 'id:' + tp.id, (tp.builtin ? '★ ' : '') + tp.name]));
+      const m = modal({
+        title: editing ? t('Edit') + ' · ' + ib.name : t('Add inbound'),
+        wide: true,
+        body: `
+          ${editing ? '' : `<div class="field-row">${fSelect('template', 'Templates', tplOpts, '')}${fSelect('node_id', 'Node', nodeOpts, String(init.node_id))}</div>`}
+          <div class="field-row">${fSelect('protocol', 'Protocol', protoOpts, init.protocol)}${fInput('name', 'Name', ib ? ib.name : '', 'placeholder="' + esc(t('Optional')) + '"')}</div>
+          ${editing ? `<p class="muted small">${esc(t('Node'))}: ${esc(nodeName[ib.node_id] || '#' + ib.node_id)} · ${esc(ib.engine)}</p>` : ''}
+          <div id="dyn-fields">${dynamicFields(init, true)}</div>
+          ${fCheck('enabled', 'Enabled', init.enabled)}`,
+        onSubmit: async (fd) => {
+          const get = (k) => fd.get(k);
+          const val = (k) => { const v = fd.get(k); return v == null ? '' : String(v); };
+          const body = {
+            node_id: editing ? ib.node_id : (parseInt(fd.get('node_id'), 10) || 0),
+            protocol: val('protocol') || 'vless',
+            name: val('name'),
+            port: parseInt(val('port'), 10) || 0,
+            network: val('network'),
+            security: val('security'),
+            sni: val('sni'),
+            cert_id: parseInt(val('cert_id'), 10) || 0,
+            flow: val('flow'),
+            path: val('path'),
+            host: val('host'),
+            service_name: val('service_name'),
+            encryption: val('encryption'),
+            up_mbps: parseInt(val('up_mbps'), 10) || 0,
+            down_mbps: parseInt(val('down_mbps'), 10) || 0,
+            obfs_type: val('obfs_type'),
+            obfs_password: val('obfs_password'),
+            handshake_server: val('handshake_server'),
+            handshake_port: parseInt(val('handshake_port'), 10) || 0,
+            ss_method: val('ss_method'),
+            shadowtls_version: parseInt(val('shadowtls_version'), 10) || 0,
+            snell_version: parseInt(val('snell_version'), 10) || 0,
+            congestion_control: val('congestion_control'),
+            naive_udp: fd.get('naive_udp') === 'on',
+            key: val('key'),
+            enabled: fd.get('enabled') === 'on',
+            extra: {},
+          };
+          if (body.protocol === 'openvpn' && val('address')) body.extra.address = val('address');
+          if (editing) await api('PUT', '/api/inbounds/' + ib.id, body);
+          else await api('POST', '/api/inbounds', body);
+          toast(t('Saved')); showPage();
+        },
+      });
+      const form = m.form;
+      const redraw = () => {
+        const cur = {
+          protocol: valOf('protocol'), network: valOf('network'), security: valOf('security'), node_id: init.node_id,
+          sni: valOf('sni'), cert_id: valOf('cert_id'), flow: valOf('flow'), path: valOf('path'), host: valOf('host'),
+          service_name: valOf('service_name'), encryption: valOf('encryption'), port: valOf('port'),
+          up_mbps: valOf('up_mbps'), down_mbps: valOf('down_mbps'), obfs_type: valOf('obfs_type'),
+          obfs_password: valOf('obfs_password'), handshake_server: valOf('handshake_server'), handshake_port: valOf('handshake_port'),
+          ss_method: valOf('ss_method'), snell_version: valOf('snell_version'), congestion_control: valOf('congestion_control'),
+          naive_udp: form.elements.naive_udp ? form.elements.naive_udp.checked : false, key: valOf('key'),
+          extra: { address: valOf('address') },
+        };
+        $('#dyn-fields', form).innerHTML = dynamicFields(cur, true);
+        bindProto();
+      };
+      const valOf = (k) => { const e = form.elements[k]; return e ? String(e.value) : ''; };
+      const bindProto = () => {
+        ['protocol', 'network', 'security'].forEach((k) => {
+          const e = form.elements[k];
+          if (e) e.onchange = redraw;
+        });
+        const tp = form.elements.template;
+        if (tp) tp.onchange = () => {
+          const v = tp.value;
+          if (!v) return;
+          let tpl = null;
+          if (v.startsWith('key:')) tpl = (templates || []).find((x) => x.key === v.slice(4));
+          else tpl = (templates || []).find((x) => 'id:' + x.id === v);
+          if (!tpl) return;
+          form.elements.protocol.value = tpl.protocol;
+          const f = tpl.fields || {};
+          Object.keys(f).forEach((k) => {
+            if (['protocol', 'port', 'network', 'security', 'sni', 'flow', 'path', 'host', 'service_name', 'cert_id',
+              'up_mbps', 'down_mbps', 'obfs_type', 'obfs_password', 'handshake_server', 'handshake_port', 'ss_method',
+              'snell_version', 'congestion_control', 'key'].includes(k) && form.elements[k]) {
+              form.elements[k].value = f[k] == null ? '' : String(f[k]);
+            }
+          });
+          redraw();
+        };
+      };
+      if (!editing) bindProto();
+    };
+
+    const addBtn = $('#add-inb', el);
+    if (addBtn) addBtn.onclick = () => openForm(null);
+    const byId = Object.fromEntries(inbounds.map((x) => [String(x.id), x]));
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const ib = byId[b.dataset.id];
+      if (!ib) return;
+      if (b.dataset.act === 'edit') openForm(ib);
+      else if (b.dataset.act === 'rotate') {
+        confirmModal(async () => { await api('POST', `/api/inbounds/${ib.id}/rotate-keys`); toast(t('Done')); showPage(); });
+      } else if (b.dataset.act === 'del') {
+        confirmModal(async () => { await api('DELETE', '/api/inbounds/' + ib.id); toast(t('Deleted')); showPage(); });
+      }
+    });
+  };
+
+  // ---------- Tunnels ----------
+  PAGES.tunnels = async (el) => {
+    const [tunnels, nodes] = await Promise.all([api('GET', '/api/tunnels'), api('GET', '/api/nodes')]);
+    const nodeName = Object.fromEntries(nodes.map((n) => [n.id, n.name]));
+    const rows = tunnels.map((x) => `<tr>
+      <td><b>${esc(x.name)}</b></td><td>${esc(nodeName[x.relay_node_id] || ('#' + x.relay_node_id))}</td>
+      <td class="mono">${esc(x.target_host)}:${x.target_port}</td><td class="mono">${esc((x.ports || []).join(', '))}</td>
+      <td>${esc(x.network)}</td><td>${x.enabled ? badge('green', t('Enabled')) : badge('gray', t('Disabled'))}</td>
+      <td><div class="row">${canWrite() ? `<button class="btn btn-sm" data-act="edit" data-id="${x.id}">${esc(t('Edit'))}</button><button class="btn btn-sm btn-danger" data-act="del" data-id="${x.id}">${esc(t('Delete'))}</button>` : ''}</div></td></tr>`).join('')
+      || `<tr><td colspan="7" class="empty">${esc(t('No tunnels yet'))}</td></tr>`;
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Tunnels'))}</h2><p>${esc(t('Tunnels'))}: ${tunnels.length}</p></div>
+      ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-tunnel">＋ ${esc(t('Add tunnel'))}</button></div>` : ''}</div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Relay node'))}</th><th>${esc(t('Target host'))} : ${esc(t('Target port'))}</th><th>${esc(t('Ports (comma separated)'))}</th><th>${esc(t('Network'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Actions'))}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+    const byId = Object.fromEntries(tunnels.map((x) => [String(x.id), x]));
+    const openForm = (x) => {
+      modal({
+        title: x ? t('Edit') + ' · ' + x.name : t('Add tunnel'),
+        body: `
+          ${fInput('name', 'Name', x ? x.name : '', 'required')}
+          ${fSelect('relay_node_id', 'Relay node', nodes.map((n) => [String(n.id), n.name]), x ? String(x.relay_node_id) : (nodes[0] ? String(nodes[0].id) : ''))}
+          <div class="field-row">${fInput('target_host', 'Target host', x ? x.target_host : '', 'required')}${fNum('target_port', 'Target port', x ? x.target_port : 80, 'min="1" max="65535" required')}</div>
+          ${fInput('ports', 'Ports (comma separated)', x ? (x.ports || []).join(', ') : '', 'required placeholder="8080, 8443"')}
+          ${fSelect('network', 'Network', [['tcp', 'TCP'], ['udp', 'UDP'], ['both', 'TCP + UDP']], x ? x.network : 'tcp')}
+          ${fCheck('enabled', 'Enabled', x ? x.enabled : true)}`,
+        onSubmit: async (fd) => {
+          const ports = fdGet(fd, 'ports').split(/[,\s]+/).map((s) => parseInt(s, 10)).filter((n) => Number.isFinite(n) && n > 0);
+          const body = {
+            name: fdGet(fd, 'name'), relay_node_id: parseInt(fdGet(fd, 'relay_node_id'), 10) || 0,
+            target_host: fdGet(fd, 'target_host'), target_port: fdNum(fd, 'target_port'),
+            ports, network: fdGet(fd, 'network'), enabled: fd.get('enabled') === 'on',
+          };
+          if (x) await api('PUT', '/api/tunnels/' + x.id, body); else await api('POST', '/api/tunnels', body);
+          toast(t('Saved')); showPage();
+        },
+      });
+    };
+    const add = $('#add-tunnel', el);
+    if (add) add.onclick = () => openForm(null);
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const x = byId[b.dataset.id];
+      if (!x) return;
+      if (b.dataset.act === 'edit') openForm(x);
+      else if (b.dataset.act === 'del') confirmModal(async () => { await api('DELETE', '/api/tunnels/' + x.id); toast(t('Deleted')); showPage(); });
+    });
+  };
+
+  // ---------- Users ----------
+  PAGES.users = async (el) => {
+    const [users, plans] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/plans')]);
+    const planName = Object.fromEntries(plans.map((p) => [p.id, p.name]));
+    const subBase = location.origin;
+    const rows = users.map((u) => {
+      const st = userStatus(u);
+      const pct = u.data_limit_bytes > 0 ? Math.min(100, Math.round(u.used * 100 / u.data_limit_bytes)) : 0;
+      return `<tr>
+        <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.login)}</div></td>
+        <td>${badge(st.cls, st.text)}${u.online ? ' ' + badge('green', t('Online')) : ''}</td>
+        <td class="small">${fmtBytes(u.used)}${u.data_limit_bytes > 0 ? ' / ' + fmtBytes(u.data_limit_bytes) : ' / ' + t('Unlimited')}
+          ${u.data_limit_bytes > 0 ? `<div class="bar" style="max-width:140px;margin-top:4px"><i style="width:${pct}%"></i></div>` : ''}</td>
+        <td class="small nowrap">${fmtDate(u.expire_at)}</td>
+        <td class="small muted nowrap">${u.last_active ? fmtRel(u.last_active) : t('Never')}</td>
+        <td><div class="row">
+          <button class="btn btn-sm" data-act="sub" data-id="${u.id}">${esc(t('Subscription'))}</button>
+          ${canWrite() ? `<button class="btn btn-sm" data-act="edit" data-id="${u.id}">${esc(t('Edit'))}</button>
+          <button class="btn btn-sm" data-act="${u.enabled ? 'disable' : 'enable'}" data-id="${u.id}">${esc(t(u.enabled ? 'Disable' : 'Enable'))}</button>
+          <button class="btn btn-sm" data-act="reset" data-id="${u.id}">${esc(t('Reset traffic'))}</button>
+          <button class="btn btn-sm" data-act="revoke" data-id="${u.id}">${esc(t('Revoke'))}</button>
+          <button class="btn btn-sm btn-danger" data-act="del" data-id="${u.id}">${esc(t('Delete'))}</button>` : ''}
+        </div></td></tr>`;
+    }).join('') || `<tr><td colspan="6" class="empty">${esc(t('No users yet'))}</td></tr>`;
+
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Users'))}</h2><p>${esc(t('Users'))}: ${users.length} · ${esc(t('Plans'))}: ${plans.length}</p></div>
+      ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-user">＋ ${esc(t('Add user'))}</button></div>` : ''}</div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Used'))}</th><th>${esc(t('Expiry'))}</th><th>${esc(t('Last used'))}</th><th>${esc(t('Actions'))}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+
+    const byId = Object.fromEntries(users.map((u) => [String(u.id), u]));
+    const planOpts = [['0', '—']].concat(plans.map((p) => [String(p.id), `${p.name} (${p.data_limit_bytes > 0 ? fmtBytes(p.data_limit_bytes) : t('Unlimited')} / ${p.duration_days || '∞'}d)`]));
+    const dateVal = (ts) => {
+      if (!ts) return '';
+      const d = new Date(ts * 1000);
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    };
+    const openForm = (u) => {
+      const limitGB = u && u.data_limit_bytes > 0 ? (u.data_limit_bytes / GB).toFixed(2).replace(/\.?0+$/, '') : '';
+      const m = modal({
+        title: u ? t('Edit') + ' · ' + u.name : t('Add user'),
+        body: `
+          ${fInput('name', 'Name', u ? u.name : '', 'required')}
+          ${fInput('note', 'Note', u ? u.note : '')}
+          ${fSelect('plan_id', 'Plan', planOpts, u ? String(u.plan_id || 0) : '0')}
+          <div class="field-row">${fInput('data_limit_gb', 'Data limit (GB)', limitGB, 'type="number" step="0.01" min="0" placeholder="0 = unlimited"')}${fInput('expire_date', 'Expires at', dateVal(u ? u.expire_at : 0), 'type="date"')}</div>
+          ${fCheck('enabled', 'Enabled', u ? u.enabled : true)}`,
+        onSubmit: async (fd) => {
+          const gb = parseFloat(fdGet(fd, 'data_limit_gb')) || 0;
+          const dateStr = fdGet(fd, 'expire_date');
+          let expireAt = 0;
+          if (dateStr) { const d = new Date(dateStr + 'T23:59:59'); expireAt = Math.floor(d.getTime() / 1000) || 0; }
+          const body = {
+            name: fdGet(fd, 'name'), note: fdGet(fd, 'note'), plan_id: parseInt(fdGet(fd, 'plan_id'), 10) || 0,
+            data_limit_bytes: Math.round(gb * GB), expire_at: expireAt, enabled: fd.get('enabled') === 'on',
+          };
+          if (u) await api('PUT', '/api/users/' + u.id, body); else await api('POST', '/api/users', body);
+          toast(t('Saved')); showPage();
+        },
+      });
+      const planSel = m.form.elements.plan_id;
+      if (planSel) planSel.onchange = () => {
+        const p = plans.find((x) => String(x.id) === planSel.value);
+        if (!p) return;
+        const gbEl = m.form.elements.data_limit_gb;
+        if (gbEl) gbEl.value = p.data_limit_bytes > 0 ? (p.data_limit_bytes / GB).toFixed(2).replace(/\.?0+$/, '') : '';
+      };
+    };
+
+    const openSub = async (u) => {
+      const fmts = S.meta.formats || ['links', 'base64', 'clash', 'singbox', 'xray', 'wireguard', 'openvpn'];
+      const sel = S.subFormat || 'links';
+      const m = modal({
+        title: t('Subscription') + ' · ' + u.name, wide: true, submit: t('Close'), hideSubmit: true,
+        body: `<div class="field">${esc(t('Subscription link'))}: <div class="row"><input class="mono" readonly value="${esc(subBase + u.sub_path)}" onclick="this.select()"><button type="button" class="btn btn-sm" id="copy-sub">${esc(t('Copy link'))}</button></div></div>
+          <div class="field"><label>${esc(t('Subscription formats'))}</label><div class="row">
+            ${fmts.map((f) => `<a class="btn btn-sm ${f === sel ? 'btn-primary' : ''}" target="_blank" rel="noopener" href="${esc(subBase + u.sub_path + '?format=' + f)}">${esc(f)}</a>`).join('')}
+          </div></div>
+          <textarea class="mono" rows="10" readonly onclick="this.select()" id="sub-content">${esc(t('Loading…'))}</textarea>`,
+        onSubmit: async () => {},
+      });
+      $('#copy-sub', m.form).onclick = () => copyText(subBase + u.sub_path, t('Copied'));
+      try {
+        const r = await fetch(subBase + u.sub_path + '?format=' + sel, { credentials: 'omit' });
+        const txt = await r.text();
+        const ta = $('#sub-content', m.form); if (ta) ta.value = r.ok ? txt : (t('Error') || 'Error') + ': ' + txt;
+      } catch (e) { const ta = $('#sub-content', m.form); if (ta) ta.value = e.message; }
+    };
+
+    const addBtn = $('#add-user', el);
+    if (addBtn) addBtn.onclick = () => openForm(null);
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      const u = byId[b.dataset.id];
+      if (!u) return;
+      const act = b.dataset.act;
+      if (act === 'edit') openForm(u);
+      else if (act === 'sub') openSub(u);
+      else if (act === 'enable' || act === 'disable') { await api('POST', `/api/users/${u.id}/${act}`); showPage(); }
+      else if (act === 'reset') confirmModal(async () => { await api('POST', `/api/users/${u.id}/reset-traffic`); toast(t('Done')); showPage(); });
+      else if (act === 'revoke') confirmModal(async () => { await api('POST', `/api/users/${u.id}/revoke`); toast(t('Done')); showPage(); });
+      else if (act === 'del') confirmModal(async () => { await api('DELETE', '/api/users/' + u.id); toast(t('Deleted')); showPage(); });
+    });
+  };
+
+  // ---------- Plans ----------
+  PAGES.plans = async (el) => {
+    const plans = await api('GET', '/api/plans');
+    const rows = plans.map((p) => `<tr>
+      <td><b>${esc(p.name)}</b><div class="small muted">${esc(p.description || '')}</div></td>
+      <td>${p.data_limit_bytes > 0 ? fmtBytes(p.data_limit_bytes) : t('Unlimited')}</td>
+      <td>${p.duration_days || '∞'}</td><td>${esc(p.price || '—')}</td>
+      <td>${p.enabled ? badge('green', t('Enabled')) : badge('gray', t('Disabled'))}</td>
+      <td><div class="row">${canWrite() ? `<button class="btn btn-sm" data-act="edit" data-id="${p.id}">${esc(t('Edit'))}</button><button class="btn btn-sm btn-danger" data-act="del" data-id="${p.id}">${esc(t('Delete'))}</button>` : ''}</div></td></tr>`).join('')
+      || `<tr><td colspan="6" class="empty">${esc(t('No plans yet'))}</td></tr>`;
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Plans'))}</h2><p>${esc(t('Plans'))}: ${plans.length}</p></div>
+      ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-plan">＋ ${esc(t('Add plan'))}</button></div>` : ''}</div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Traffic'))}</th><th>${esc(t('Duration (days)'))}</th><th>${esc(t('Price'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Actions'))}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+    const byId = Object.fromEntries(plans.map((p) => [String(p.id), p]));
+    const openForm = (p) => {
+      modal({
+        title: p ? t('Edit') + ' · ' + p.name : t('Add plan'),
+        body: `${fInput('name', 'Name', p ? p.name : '', 'required')}
+          <div class="field-row">${fInput('data_gb', 'Data limit (GB)', p && p.data_limit_bytes > 0 ? (p.data_limit_bytes / GB).toFixed(2).replace(/\.?0+$/, '') : '', 'type="number" step="0.01" min="0" placeholder="0 = unlimited"')}${fNum('duration_days', 'Duration (days)', p ? p.duration_days : 30, 'min="0"')}</div>
+          ${fInput('price', 'Price', p ? p.price : '')}
+          ${fInput('description', 'Description', p ? p.description : '')}
+          ${fCheck('enabled', 'Enabled', p ? p.enabled : true)}`,
+        onSubmit: async (fd) => {
+          const body = {
+            name: fdGet(fd, 'name'), data_limit_bytes: Math.round((parseFloat(fdGet(fd, 'data_gb')) || 0) * GB),
+            duration_days: fdNum(fd, 'duration_days'), price: fdGet(fd, 'price'), description: fdGet(fd, 'description'),
+            enabled: fd.get('enabled') === 'on',
+          };
+          if (p) await api('PUT', '/api/plans/' + p.id, body); else await api('POST', '/api/plans', body);
+          toast(t('Saved')); showPage();
+        },
+      });
+    };
+    const add = $('#add-plan', el);
+    if (add) add.onclick = () => openForm(null);
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const p = byId[b.dataset.id]; if (!p) return;
+      if (b.dataset.act === 'edit') openForm(p);
+      else if (b.dataset.act === 'del') confirmModal(async () => { await api('DELETE', '/api/plans/' + p.id); toast(t('Deleted')); showPage(); });
+    });
+  };
+
+  // ---------- Certificates ----------
+  PAGES.certificates = async (el) => {
+    const certs = await api('GET', '/api/certificates');
     const now = Date.now() / 1000;
-    const initGB = u && u.data_limit_bytes ? +(u.data_limit_bytes / GB).toFixed(2) : '';
-    let initDays = '';
-    if (u && u.expire_at) initDays = Math.max(0, Math.ceil((u.expire_at - now) / 86400));
-    const enabled = u ? u.enabled : true;
-    openModal(`
-      <div class="modal-head"><h3>${isEdit ? 'ویرایش کاربر' : 'افزودن کاربر جدید'}</h3><button class="modal-x" data-action="modal-close">×</button></div>
-      <div class="modal-body">
-        <div id="modal-err"></div>
-        <form id="user-form" autocomplete="off">
-          <div class="field"><label>نام کاربر</label><input type="text" id="uf-name" value="${esc(u ? u.name : '')}" placeholder="مثلاً علی رضایی" required maxlength="80"></div>
-          <div class="field"><label>یادداشت (اختیاری)</label><input type="text" id="uf-note" value="${esc(u ? u.note : '')}" placeholder="شماره تماس، توضیح…" maxlength="300"></div>
-          <div class="row" style="gap:12px;align-items:flex-start">
-            <div class="field grow"><label>حجم مجاز (GB)</label><input type="number" id="uf-gb" min="0" step="0.1" value="${initGB}" placeholder="0 = نامحدود"><div class="hint">۰ یعنی بدون محدودیت حجم</div></div>
-            <div class="field grow"><label>مدت اعتبار (روز)</label><input type="number" id="uf-days" min="0" step="1" value="${initDays}" placeholder="0 = بدون انقضا"><div class="hint">از الان محاسبه می‌شود؛ ۰ یعنی بدون تاریخ انقضا</div></div>
-          </div>
-          <div class="field"><label class="check"><input type="checkbox" id="uf-enabled" ${enabled ? 'checked' : ''}> حساب فعال باشد</label></div>
-          ${isEdit ? `<div class="field"><label>UUID کاربر</label><div class="code-box">${esc(u.uuid)}</div></div>` : ''}
-          <div class="row" style="justify-content:flex-end">
-            <button type="button" class="btn" data-action="modal-close">انصراف</button>
-            <button type="submit" class="btn btn-primary">${isEdit ? 'ذخیره تغییرات' : 'ساخت کاربر'}</button>
-          </div>
-        </form>
-      </div>`);
-    $('#user-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errBox = $('#modal-err');
-      errBox.innerHTML = '';
-      const name = $('#uf-name').value.trim();
-      if (!name) { errBox.innerHTML = '<div class="error-box">نام کاربر را وارد کنید</div>'; return; }
-      const gbVal = Math.max(0, parseFloat($('#uf-gb').value));
-      const gbSafe = isNaN(gbVal) ? 0 : gbVal;
-      const daysStr = $('#uf-days').value.trim();
-      const daysVal = daysStr === '' ? 0 : Math.max(0, parseInt(daysStr, 10) || 0);
-      let expireAt;
-      if (isEdit && u.expire_at && String(daysVal) === String(initDays)) {
-        expireAt = u.expire_at; // unchanged expiry keeps exact timestamp
-      } else {
-        expireAt = daysVal > 0 ? Math.floor(Date.now() / 1000) + daysVal * 86400 : 0;
-      }
-      const payload = {
-        name,
-        note: $('#uf-note').value.trim(),
-        data_limit_bytes: Math.round(gbSafe * GB),
-        expire_at: expireAt,
-        enabled: $('#uf-enabled').checked,
-      };
-      try {
-        if (isEdit) await api('PUT', '/api/users/' + u.id, payload);
-        else await api('POST', '/api/users', payload);
-        closeModal();
-        toast(isEdit ? 'تغییرات کاربر ذخیره شد' : 'کاربر ساخته شد');
-        await refreshAll();
-        renderApp();
-      } catch (err) {
-        errBox.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
-      }
+    const rows = certs.map((c) => `<tr>
+      <td><b>${esc(c.name)}</b></td><td class="mono">${esc(c.domain)}</td>
+      <td>${c.self_signed ? badge('amber', 'self-signed') : badge('gray', 'CA')}</td>
+      <td class="small nowrap">${fmtDate(c.not_after)} ${c.expired || c.not_after < now ? badge('red', t('Expired')) : ''}</td>
+      <td>${c.in_use}</td>
+      <td><div class="row">${canWrite() ? `<button class="btn btn-sm btn-danger" data-act="del" data-id="${c.id}">${esc(t('Delete'))}</button>` : ''}</div></td></tr>`).join('')
+      || `<tr><td colspan="6" class="empty">${esc(t('No certificates yet'))}</td></tr>`;
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Certificates'))}</h2><p>${esc(t('Certificates'))}: ${certs.length}</p></div>
+      ${canWrite() ? `<div class="head-actions"><button class="btn" id="self-cert">＋ ${esc(t('Self-signed certificate'))}</button><button class="btn btn-primary" id="import-cert">＋ ${esc(t('Import certificate'))}</button></div>` : ''}</div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Domain'))}</th><th>${esc(t('Type')) || ''}</th><th>${esc(t('Expiry'))}</th><th>${esc(t('In use')) || 'In use'}</th><th>${esc(t('Actions'))}</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+    const byId = Object.fromEntries(certs.map((c) => [String(c.id), c]));
+    const selfBtn = $('#self-cert', el);
+    if (selfBtn) selfBtn.onclick = () => modal({
+      title: t('Self-signed certificate'),
+      body: `${fInput('domain', 'Domain', 'www.example.com', 'required')}${fInput('name', 'Name', '', 'placeholder="' + esc(t('Optional')) + '"')}`,
+      onSubmit: async (fd) => { await api('POST', '/api/certificates/self-signed', { domain: fdGet(fd, 'domain'), name: fdGet(fd, 'name') }); toast(t('Saved')); showPage(); },
     });
-  }
-
-  async function userAction(id, action) {
-    try {
-      await api('POST', '/api/users/' + id + '/' + action, {});
-      toast(action === 'revoke' ? 'UUID و لینک اشتراک کاربر عوض شد' : 'مصرف کاربر صفر شد');
-      await refreshAll();
-      renderApp();
-    } catch (err) { toast(err.message, 'err'); }
-  }
-
-  function confirmDeleteUser(id) {
-    const u = S.users.find((x) => x.id === id);
-    if (!u) return;
-    openModal(`
-      <div class="modal-head"><h3>حذف کاربر</h3><button class="modal-x" data-action="modal-close">×</button></div>
-      <div class="modal-body">
-        <p>کاربر <b>${esc(u.name)}</b> برای همیشه حذف می‌شود و لینک اشتراک او از کار می‌افتد. مطمئن هستید؟</p>
-        <div class="row" style="justify-content:flex-end">
-          <button class="btn" data-action="modal-close">انصراف</button>
-          <button class="btn btn-danger" id="confirm-user-del">بله، حذف شود</button>
-        </div>
-      </div>`);
-    $('#confirm-user-del').addEventListener('click', async () => {
-      try {
-        await api('DELETE', '/api/users/' + id);
-        closeModal();
-        toast('کاربر حذف شد');
-        await refreshAll();
-        renderApp();
-      } catch (err) { toast(err.message, 'err'); }
+    const impBtn = $('#import-cert', el);
+    if (impBtn) impBtn.onclick = () => modal({
+      title: t('Import certificate'), wide: true,
+      body: `${fInput('name', 'Name', '')}${fTextarea('cert_pem', 'Certificate (PEM)', '', 'rows="6" required placeholder="-----BEGIN CERTIFICATE-----"')}${fTextarea('key_pem', 'Private key (PEM)', '', 'rows="6" required placeholder="-----BEGIN PRIVATE KEY-----"')}`,
+      onSubmit: async (fd) => { await api('POST', '/api/certificates', { name: fdGet(fd, 'name'), cert_pem: fdGet(fd, 'cert_pem'), key_pem: fdGet(fd, 'key_pem') }); toast(t('Saved')); showPage(); },
     });
-  }
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const c = byId[b.dataset.id]; if (!c) return;
+      if (b.dataset.act === 'del') confirmModal(async () => { await api('DELETE', '/api/certificates/' + c.id); toast(t('Deleted')); showPage(); });
+    });
+  };
 
-  // ================= NODES =================
+  // ---------- Templates ----------
+  PAGES.templates = async (el) => {
+    const templates = await api('GET', '/api/templates');
+    const nodes = await api('GET', '/api/nodes');
+    const protoById = Object.fromEntries((S.meta.protocols || []).map((p) => [p.id, p]));
+    const card = (tp) => `<div class="tmpl">
+      <div class="spread"><b>${esc(tp.name)}</b>${tp.builtin ? badge('green', 'built-in') : badge('gray', 'custom')}</div>
+      <div class="muted">${esc(tp.description || '')}</div>
+      <div class="chips"><span class="chip">${esc(protoById[tp.protocol] ? protoById[tp.protocol].name : tp.protocol)}</span>${Object.entries(tp.fields || {}).slice(0, 4).map(([k, v]) => `<span class="chip">${esc(k)}=${esc(String(v))}</span>`).join('')}</div>
+      <div class="foot"><button class="btn btn-sm btn-primary" data-act="apply" data-key="${tp.key ? 'key:' + esc(tp.key) : 'id:' + tp.id}">${esc(t('Apply'))}</button>
+        ${tp.builtin || !canWrite() ? '' : `<button class="btn btn-sm btn-danger" data-act="del" data-id="${tp.id}">${esc(t('Delete'))}</button>`}</div></div>`;
+    const builtin = templates.filter((x) => x.builtin), custom = templates.filter((x) => !x.builtin);
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Templates'))}</h2><p>${esc(t('Templates'))}: ${templates.length}</p></div>
+      ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-tpl">＋ ${esc(t('Add template'))}</button></div>` : ''}</div>
+      <div class="card"><h3>${esc(t('Built-in templates'))} (${builtin.length})</h3><div class="tmpl-grid">${builtin.map(card).join('')}</div></div>
+      <div class="card"><h3>${esc(t('Custom templates'))} (${custom.length})</h3>${custom.length ? `<div class="tmpl-grid">${custom.map(card).join('')}</div>` : `<div class="empty">${esc(t('No data'))}</div>`}</div>`;
 
-  function viewNodes() {
-    const cards = S.nodes.map((n) => `
-      <div class="node-card">
-        <div class="top">
-          <span class="dot ${n.online ? 'on' : 'off'}"></span>
-          <b>${esc(n.name)}</b>
-          <span class="badge ${n.enabled ? 'green' : 'gray'} right">${n.enabled ? 'فعال' : 'غیرفعال'}</span>
-        </div>
-        <div class="meta">
-          <div><span>آدرس</span><span class="ltr">${esc(n.address)}:${n.port}</span></div>
-          <div><span>SNI / Flow</span><span class="ltr">${esc(n.sni)}${n.flow ? ' · ' + esc(n.flow) : ''}</span></div>
-          <div><span>وضعیت اتصال</span><span>${n.online ? 'آنلاین' : 'آفلاین'} · ${n.last_seen ? fmtRelative(n.last_seen) : 'هنوز وصل نشده'}</span></div>
-          <div><span>ترافیک مصرفی</span><span>${fmtBytes(n.used_up + n.used_down)}</span></div>
-          ${n.remote_host ? `<div><span>هاست نود</span><span class="ltr small">${esc(n.remote_host)}${n.node_version ? ' · ' + esc(n.node_version) : ''}</span></div>` : ''}
-        </div>
-        <div class="actions">
-          <button class="btn btn-sm btn-primary" data-action="node-install" data-id="${n.id}">دستور نصب</button>
-          <button class="btn btn-sm" data-action="node-edit" data-id="${n.id}">ویرایش</button>
-          <button class="btn btn-sm" data-action="node-reset" data-id="${n.id}">ریست مصرف</button>
-          <button class="btn btn-sm btn-danger right" data-action="node-del" data-id="${n.id}">حذف</button>
-        </div>
-      </div>`).join('');
-
-    return `
-      <div class="page-head">
-        <div><h2>نودها</h2><p>سرورهایی که ترافیک کاربران را حمل می‌کنند (${S.nodes.length} نود)</p></div>
-        <button class="btn btn-primary" data-action="node-add">+ افزودن نود</button>
-      </div>
-      ${S.nodes.length
-        ? `<div class="node-grid">${cards}</div>`
-        : `<div class="empty"><div class="big">🖥️</div><p>هنوز نودی اضافه نشده است. یک نود بسازید و دستور نصب را روی سرور مقصد اجرا کنید.</p><button class="btn btn-primary" data-action="node-add">افزودن نود</button></div>`}
-      <div class="info-box mt">هر نود یک سرور لینوکسی است که با یک دستور نصب، عامل SpeedVPN و Xray-core را نصب می‌کند و به‌صورت خودکار به پنل وصل می‌شود. کاربران و تنظیمات از پنل روی نود اعمال می‌شوند.</div>`;
-  }
-
-  function openNodeModal(n) {
-    const isEdit = !!n;
-    const flow = n ? n.flow : 'xtls-rprx-vision';
-    openModal(`
-      <div class="modal-head"><h3>${isEdit ? 'ویرایش نود' : 'افزودن نود جدید'}</h3><button class="modal-x" data-action="modal-close">×</button></div>
-      <div class="modal-body">
-        <div id="modal-err"></div>
-        <form id="node-form" autocomplete="off">
-          <div class="field"><label>نام نود</label><input type="text" id="nf-name" value="${esc(n ? n.name : '')}" placeholder="مثلاً آلمان - فرانکفورت" required maxlength="80"></div>
-          <div class="row" style="gap:12px;align-items:flex-start">
-            <div class="field grow"><label>آدرس عمومی (IP یا دامنه)</label><input type="text" id="nf-address" class="ltr" value="${esc(n ? n.address : '')}" placeholder="1.2.3.4" required></div>
-            <div class="field" style="width:110px"><label>پورت</label><input type="number" id="nf-port" class="ltr" value="${n ? n.port : 443}" min="1" max="65535" required></div>
-          </div>
-          <div class="field"><label>دامنه SNI (برای REALITY)</label><input type="text" id="nf-sni" class="ltr" value="${esc(n ? n.sni : 'www.yahoo.com')}" placeholder="www.yahoo.com" required><div class="hint">دامنه‌ای که ترافیک نود شبیه آن دیده می‌شود؛ مثلاً www.microsoft.com یا www.yahoo.com</div></div>
-          <div class="field"><label>Flow</label><select id="nf-flow">
-            <option value="xtls-rprx-vision" ${flow === 'xtls-rprx-vision' ? 'selected' : ''}>xtls-rprx-vision (پیشنهادی)</option>
-            <option value="" ${flow === '' ? 'selected' : ''}>بدون Flow</option>
-          </select></div>
-          <div class="field"><label class="check"><input type="checkbox" id="nf-enabled" ${!n || n.enabled ? 'checked' : ''}> نود فعال باشد</label></div>
-          ${isEdit ? `<div class="field"><label>کلید عمومی REALITY</label><div class="code-box">${esc(n.public_key)}</div></div>` : ''}
-          <div class="row" style="justify-content:flex-end">
-            <button type="button" class="btn" data-action="modal-close">انصراف</button>
-            <button type="submit" class="btn btn-primary">${isEdit ? 'ذخیره تغییرات' : 'ساخت نود و نمایش دستور نصب'}</button>
-          </div>
-        </form>
-      </div>`);
-    $('#node-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errBox = $('#modal-err');
-      errBox.innerHTML = '';
-      const payload = {
-        name: $('#nf-name').value.trim(),
-        address: $('#nf-address').value.trim(),
-        port: parseInt($('#nf-port').value, 10) || 443,
-        sni: $('#nf-sni').value.trim(),
-        flow: $('#nf-flow').value,
-        enabled: $('#nf-enabled').checked,
-      };
-      try {
-        let created;
-        if (isEdit) created = await api('PUT', '/api/nodes/' + n.id, payload);
-        else created = await api('POST', '/api/nodes', payload);
-        await refreshAll();
-        toast(isEdit ? 'نود ذخیره شد' : 'نود ساخته شد');
-        renderApp();
-        const fresh = S.nodes.find((x) => x.id === created.id) || created;
-        if (!isEdit) openInstallModal(fresh);
-      } catch (err) {
-        errBox.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
+    const addBtn = $('#add-tpl', el);
+    if (addBtn) addBtn.onclick = () => {
+      const protoOpts = (S.meta.protocols || []).map((p) => [p.id, p.name]);
+      modal({
+        title: t('Add template'), wide: true,
+        body: `${fInput('name', 'Name', '', 'required')}${fSelect('protocol', 'Protocol', protoOpts, 'vless')}${fInput('description', 'Description', '')}
+          ${fTextarea('fields', 'Features (JSON)', '{"network":"tcp","security":"tls","port":443,"sni":"www.example.com"}', 'rows="5"')}`,
+        onSubmit: async (fd) => {
+          let fields = {};
+          try { fields = JSON.parse(fdGet(fd, 'fields') || '{}'); } catch (e) { throw new Error('invalid JSON'); }
+          await api('POST', '/api/templates', { name: fdGet(fd, 'name'), protocol: fdGet(fd, 'protocol'), description: fdGet(fd, 'description'), fields });
+          toast(t('Saved')); showPage();
+        },
+      });
+    };
+    el.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      if (b.dataset.act === 'del') {
+        confirmModal(async () => { await api('DELETE', '/api/templates/' + b.dataset.id); toast(t('Deleted')); showPage(); });
+      } else if (b.dataset.act === 'apply') {
+        if (!nodes.length) { toast(t('No nodes yet'), 'err'); return; }
+        const ref = b.dataset.key;
+        modal({
+          title: t('Apply'), 
+          body: `${fSelect('node_id', 'Node', nodes.map((n) => [String(n.id), n.name]), String(nodes[0].id))}
+            ${fInput('port', 'Port', '', 'type="number" min="1" max="65535" placeholder="' + esc(t('Optional')) + '"')}
+            ${fInput('name', 'Name', '', 'placeholder="' + esc(t('Optional')) + '"')}`,
+          onSubmit: async (fd) => {
+            const body = { node_id: parseInt(fdGet(fd, 'node_id'), 10) || 0 };
+            const port = parseInt(fdGet(fd, 'port'), 10); if (port > 0) body.port = port;
+            const name = fdGet(fd, 'name'); if (name) body.name = name;
+            if (ref.startsWith('key:')) body.key = ref.slice(4); else body.template_id = parseInt(ref.slice(3), 10) || 0;
+            await api('POST', '/api/templates/apply', body); toast(t('Applied')); showPage();
+          },
+        });
       }
     });
-  }
+  };
 
-  function openInstallModal(n) {
-    if (!n) return;
-    openModal(`
-      <div class="modal-head"><h3>نصب نود «${esc(n.name)}»</h3><button class="modal-x" data-action="modal-close">×</button></div>
-      <div class="modal-body">
-        <div class="info-box">روی سرور مقصد (لینوکس با systemd؛ Ubuntu/Debian پیشنهادی) با کاربر <b>root</b> این دستور را اجرا کنید. اسکریپت به‌صورت خودکار Xray-core و عامل نود را نصب کرده و نود را به پنل وصل می‌کند.</div>
-        <div class="field">
-          <label>دستور نصب یک‌خطی</label>
-          <div class="copy-row"><div class="code-box" id="install-cmd">${esc(n.install_command)}</div>${copyBtn('کپی', n.install_command, 'btn-primary')}</div>
-        </div>
-        <div class="field">
-          <label>مشخصات اتصال</label>
-          <div class="meta small muted">
-            <div>آدرس نود: <span class="ltr">${esc(n.address)}:${n.port}</span></div>
-            <div>پورت باید روی فایروال سرور باز باشد (مثلاً <span class="mono">ufw allow ${n.port}/tcp</span>).</div>
-            <div>پس از نصب، وضعیت نود در صفحه «نودها» آنلاین می‌شود.</div>
-          </div>
-        </div>
-        <div class="row" style="justify-content:flex-end">
-          <button class="btn" data-action="modal-close">بستن</button>
-          <button class="btn btn-primary" data-action="nav" data-view="nodes">مشاهده نودها</button>
-        </div>
-      </div>`, true);
-  }
-
-  async function nodeReset(id) {
-    try {
-      await api('POST', '/api/nodes/' + id + '/reset-traffic', {});
-      toast('آمار مصرف نود صفر شد');
-      await refreshAll();
-      renderApp();
-    } catch (err) { toast(err.message, 'err'); }
-  }
-
-  function confirmDeleteNode(id) {
-    const n = S.nodes.find((x) => x.id === id);
-    if (!n) return;
-    openModal(`
-      <div class="modal-head"><h3>حذف نود</h3><button class="modal-x" data-action="modal-close">×</button></div>
-      <div class="modal-body">
-        <p>نود <b>${esc(n.name)}</b> از پنل حذف می‌شود و لینک‌های آن از اشتراک کاربران برداشته می‌شود. مطمئن هستید؟</p>
-        <div class="row" style="justify-content:flex-end">
-          <button class="btn" data-action="modal-close">انصراف</button>
-          <button class="btn btn-danger" id="confirm-node-del">بله، حذف شود</button>
-        </div>
-      </div>`);
-    $('#confirm-node-del').addEventListener('click', async () => {
-      try {
-        await api('DELETE', '/api/nodes/' + id);
-        closeModal();
-        toast('نود حذف شد');
-        await refreshAll();
-        renderApp();
-      } catch (err) { toast(err.message, 'err'); }
-    });
-  }
-
-  // ================= SETTINGS =================
-
-  function viewSettings() {
-    const st = S.settings || {};
-    const fmtOpt = (v, label) => `<option value="${v}" ${st.default_format === v ? 'selected' : ''}>${label}</option>`;
-    return `
-      <div class="page-head">
-        <div><h2>تنظیمات</h2><p>تنظیمات عمومی پنل، اشتراک‌ها و امنیت حساب</p></div>
-      </div>
-      <div class="grid2">
-        <div class="card">
-          <h3>تنظیمات عمومی</h3>
-          <div id="settings-err"></div>
-          <form id="settings-form" autocomplete="off">
-            <div class="field">
-              <label>آدرس عمومی پنل (Base URL)</label>
-              <input type="url" id="sf-base" class="ltr" value="${esc(st.panel_base_url || '')}" placeholder="${esc(st.detected_base_url || 'http://1.2.3.4:2095')}">
-              <div class="hint">در لینک‌های اشتراک و دستور نصب نود استفاده می‌شود. خالی بگذارید تا از آدرس فعلی مرورگر تشخیص داده شود.</div>
-            </div>
-            <div class="field"><label>عنوان اشتراک</label><input type="text" id="sf-title" value="${esc(st.sub_title || 'SpeedVPN')}" maxlength="40" required><div class="hint">در نام کانفیگ‌ها و هدر Profile-Title نمایش داده می‌شود.</div></div>
-            <div class="row" style="gap:12px;align-items:flex-start">
-              <div class="field grow"><label>بازه به‌روزرسانی اشتراک (ساعت)</label><input type="number" id="sf-hours" class="ltr" value="${st.sub_update_hours || 12}" min="1" max="168" required></div>
-              <div class="field grow"><label>فرمت پیش‌فرض اشتراک</label><select id="sf-format">
-                ${fmtOpt('base64', 'Base64 (v2rayN و بیشتر برنامه‌ها)')}
-                ${fmtOpt('links', 'لینک‌های خام vless://')}
-                ${fmtOpt('clash', 'Clash / Mihomo YAML')}
-                ${fmtOpt('singbox', 'sing-box JSON')}
-              </select></div>
-            </div>
-            <div class="field"><label>آدرس اسکریپت نصب نود</label><input type="url" id="sf-script" class="ltr" value="${esc(st.node_script_url || st.default_script || '')}" required><div class="hint">این آدرس در دستور نصب نودها قرار می‌گیرد.</div></div>
-            <button type="submit" class="btn btn-primary">ذخیره تنظیمات</button>
-          </form>
-        </div>
-        <div>
-          <div class="card mb">
-            <h3>تغییر رمز عبور</h3>
-            <div id="password-err"></div>
-            <form id="password-form" autocomplete="off">
-              <div class="field"><label>رمز فعلی</label><input type="password" id="pf-cur" required></div>
-              <div class="field"><label>رمز جدید (حداقل ۸ کاراکتر)</label><input type="password" id="pf-new" required minlength="8"></div>
-              <div class="field"><label>تکرار رمز جدید</label><input type="password" id="pf-new2" required minlength="8"></div>
-              <button type="submit" class="btn">تغییر رمز</button>
-            </form>
-          </div>
-          <div class="card">
-            <h3>درباره پنل</h3>
-            <div class="small muted" style="line-height:2">
-              <div>نسخه پنل: <span class="ltr">SpeedVPN Panel ${esc(st.version || '')}</span></div>
-              <div>موتور پروتکل نودها: <span class="ltr">Xray-core</span> (VLESS + REALITY)</div>
-              <div>احراز هویت نودها: توکن اختصاصی هر نود روی HTTPS/HTTP</div>
-              <div>ذخیره‌سازی: فایل <span class="mono">state.json</span> در پوشه داده پنل</div>
+  // ---------- Services ----------
+  PAGES.services = async (el) => {
+    const list = await api('GET', '/api/services');
+    const cards = list.map((n) => {
+      const sys = n.system || {};
+      const units = Object.entries(n.service_status || {});
+      const errs = n.service_errors || {};
+      const vers = Object.entries(n.core_versions || {});
+      const bins = Object.entries(n.installed_bins || {});
+      return `<div class="card">
+        <div class="spread"><div><h3 style="margin:0">${esc(n.node_name)}</h3><span class="muted small mono">${esc(n.address)}</span></div>
+          <div>${n.online ? badge('green', t('Online')) : badge('gray', t('Offline'))} ${badge('gray', n.node_version || '—')}</div></div>
+        <div class="grid2 mt">
+          <div>
+            <div class="kv">
+              <span class="k">${esc(t('CPU'))}</span><span>${sys.cpu_percent != null ? Number(sys.cpu_percent).toFixed(1) + '%' : '—'} · ${sys.cpu_cores || 0} cores</span>
+              <span class="k">${esc(t('Load'))}</span><span>${sys.load1 != null ? [sys.load1, sys.load5, sys.load15].map((x) => Number(x).toFixed(2)).join(' / ') : '—'}</span>
+              <span class="k">${esc(t('Memory'))}</span><span>${sys.mem_total ? fmtBytes(sys.mem_used) + ' / ' + fmtBytes(sys.mem_total) : '—'}</span>
+              <span class="k">${esc(t('Disk'))}</span><span>${sys.disk_total ? fmtBytes(sys.disk_used) + ' / ' + fmtBytes(sys.disk_total) : '—'}</span>
+              <span class="k">${esc(t('Uptime'))}</span><span>${fmtUptime(sys.uptime_sec)}</span>
+              <span class="k">OS</span><span>${esc(sys.os || '')} ${esc(sys.arch || '')}${sys.hostname ? ' · ' + esc(sys.hostname) : ''}</span>
+              <span class="k">${esc(t('Last used'))}</span><span>${n.last_seen ? fmtRel(n.last_seen) : t('Never')}</span>
             </div>
           </div>
+          <div>
+            <div class="small muted mb">${esc(t('Units'))}</div>
+            <div class="chips">${units.length ? units.map(([u, ok]) => `<span class="chip ${ok ? 'ok' : 'bad'}" title="${esc(errs[u] || '')}">${ok ? '●' : '○'} ${esc(u)}</span>`).join('') : `<span class="muted small">${esc(t('No data'))}</span>`}</div>
+          </div>
         </div>
+        <div class="grid2 mt">
+          <div><div class="small muted mb">${esc(t('Core versions'))}</div><div class="chips">${vers.length ? vers.map(([k, v]) => `<span class="chip">${esc(k)}: ${esc(v)}</span>`).join('') : `<span class="muted small">${esc(t('No data'))}</span>`}</div></div>
+          <div><div class="small muted mb">${esc(t('Installed binaries'))}</div><div class="chips">${bins.length ? bins.map(([k, ok]) => `<span class="chip ${ok ? 'ok' : ''}">${ok ? '✓' : '✗'} ${esc(k)}</span>`).join('') : `<span class="muted small">${esc(t('No data'))}</span>`}</div></div>
+        </div>
+        <div class="mt small muted">${esc(t('Inbounds'))}: ${(n.inbounds || []).length} · ${(n.inbounds || []).slice(0, 8).map((ib) => esc(ib.name) + (ib.enabled ? '' : ' (off)')).join(' · ')}</div>
       </div>`;
-  }
+    }).join('') || `<div class="card empty">${esc(t('No nodes yet'))}</div>`;
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Services'))}</h2><p>${esc(t('Nodes'))}: ${list.length}</p></div>
+      <div class="head-actions"><button class="btn" id="svc-refresh">↻</button></div></div>${cards}`;
+    $('#svc-refresh', el).onclick = () => showPage();
+  };
 
-  function bindView() {
-    if (S.view === 'settings') {
-      const sf = $('#settings-form');
-      if (sf) {
-        sf.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const errBox = $('#settings-err');
-          errBox.innerHTML = '';
-          try {
-            await api('PUT', '/api/settings', {
-              panel_base_url: $('#sf-base').value.trim(),
-              sub_title: $('#sf-title').value.trim(),
-              sub_update_hours: parseInt($('#sf-hours').value, 10) || 12,
-              default_format: $('#sf-format').value,
-              node_script_url: $('#sf-script').value.trim(),
+  // ---------- Access ----------
+  PAGES.access = async (el) => {
+    const tab = S.accessTab || 'admins';
+    const tabs = [['admins', 'Admins'], ['tokens', 'API tokens'], ['audit', 'Audit log'], ['security', 'Security']];
+    let body = '';
+    if (tab === 'admins') {
+      const admins = await api('GET', '/api/admins');
+      body = `<div class="card"><div class="spread mb"><h3 style="margin:0">${esc(t('Admins'))}</h3>${isOwner() ? `<button class="btn btn-primary btn-sm" id="add-admin">＋ ${esc(t('Add admin'))}</button>` : ''}</div>
+        <div class="table-wrap"><table><thead><tr><th>${esc(t('Username'))}</th><th>${esc(t('Role'))}</th><th>2FA</th><th>${esc(t('Created'))}</th><th>${esc(t('Actions'))}</th></tr></thead><tbody>
+        ${admins.map((a) => `<tr><td><b>${esc(a.username)}</b></td>
+          <td>${badge(a.role === 'owner' ? 'green' : a.role === 'viewer' ? 'gray' : 'amber', t(a.role === 'owner' ? 'Owner' : a.role === 'viewer' ? 'Viewer' : 'Admin'))}</td>
+          <td>${a.totp_enabled ? badge('green', 'on') : badge('gray', 'off')}</td>
+          <td class="small">${fmtDate(a.created_at)}</td>
+          <td><div class="row">${isOwner() ? `<button class="btn btn-sm" data-act="edit-admin" data-name="${esc(a.username)}">${esc(t('Edit'))}</button>${a.username !== S.me.username ? `<button class="btn btn-sm btn-danger" data-act="del-admin" data-name="${esc(a.username)}">${esc(t('Delete'))}</button>` : ''}` : ''}</div></td></tr>`).join('')}
+        </tbody></table></div></div>`;
+    } else if (tab === 'tokens') {
+      const tokens = await api('GET', '/api/tokens');
+      body = `<div class="card"><div class="spread mb"><h3 style="margin:0">${esc(t('API tokens'))}</h3>${canWrite() ? `<button class="btn btn-primary btn-sm" id="add-token">＋ ${esc(t('Create token'))}</button>` : ''}</div>
+        <div class="table-wrap"><table><thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Token'))}</th><th>${esc(t('Scopes'))}</th><th>${esc(t('Created'))}</th><th>${esc(t('Last used'))}</th><th>${esc(t('Actions'))}</th></tr></thead><tbody>
+        ${tokens.map((tk) => `<tr><td><b>${esc(tk.name)}</b></td>
+          <td class="mono small">${esc(tk.token.slice(0, 12))}… <button class="btn btn-sm" data-act="copy-token" data-token="${esc(tk.token)}">${esc(t('Copy'))}</button></td>
+          <td>${(tk.scopes || []).map((s) => badge(s === 'write' ? 'amber' : 'gray', s)).join(' ')}</td>
+          <td class="small">${fmtDate(tk.created_at)}</td><td class="small">${tk.last_used ? fmtRel(tk.last_used) : t('Never')}</td>
+          <td><div class="row">${canWrite() ? `<button class="btn btn-sm btn-danger" data-act="del-token" data-id="${tk.id}">${esc(t('Delete'))}</button>` : ''}</div></td></tr>`).join('')
+          || `<tr><td colspan="6" class="empty">${esc(t('No data'))}</td></tr>`}
+        </tbody></table></div><p class="small muted mt">Authorization: Bearer &lt;token&gt;</p></div>`;
+    } else if (tab === 'audit') {
+      const entries = await api('GET', '/api/audit?limit=300');
+      body = `<div class="card"><h3>${esc(t('Audit log'))}</h3><div class="table-wrap"><table><thead><tr><th>${esc(t('Time'))}</th><th>${esc(t('Who'))}</th><th>${esc(t('Action'))}</th><th>${esc(t('Detail'))}</th><th>IP</th></tr></thead><tbody>
+        ${entries.map((a) => `<tr><td class="small nowrap" title="${esc(fmtDateTime(a.time))}">${fmtRel(a.time)}</td><td>${esc(a.user)}</td><td><span class="badge gray mono">${esc(a.action)}</span></td><td class="small muted">${esc(a.detail)}</td><td class="mono small">${esc(a.ip || '')}</td></tr>`).join('')
+          || `<tr><td colspan="5" class="empty">${esc(t('No data'))}</td></tr>`}
+      </tbody></table></div></div>`;
+    } else {
+      const admins = await api('GET', '/api/admins');
+      const meAdm = admins.find((a) => a.username === S.me.username) || {};
+      body = `<div class="grid2">
+        <div class="card"><h3>${esc(t('Change password'))}</h3>
+          <form id="pw-form">${fInput('current_password', 'Current password', '', 'type="password" required autocomplete="current-password"')}${fInput('new_password', 'New password', '', 'type="password" required minlength="8" autocomplete="new-password"')}
+          <div class="err" id="pw-err"></div><button class="btn btn-primary" type="submit">${esc(t('Save'))}</button></form></div>
+        <div class="card"><h3>${esc(t('Two-factor authentication'))}</h3>
+          <p class="muted small">${esc(t(meAdm.totp_enabled ? 'Two-factor is enabled.' : 'Two-factor is disabled.'))}</p>
+          <div id="tfa-box"></div>
+          ${meAdm.totp_enabled
+            ? `<form id="tfa-disable">${fInput('password', 'Password', '', 'type="password" required')}${fInput('code', 'Authenticator code', '', 'inputmode="numeric" required')}<div class="err" id="tfa-err"></div><button class="btn btn-danger" type="submit">${esc(t('Disable 2FA'))}</button></form>`
+            : `<button class="btn btn-primary" id="tfa-start">${esc(t('Enable 2FA'))}</button><div id="tfa-enable-wrap" style="display:none" class="mt"><form id="tfa-enable">${fInput('code', 'Authenticator code', '', 'inputmode="numeric" required')}<div class="err" id="tfa-err"></div><button class="btn btn-primary" type="submit">${esc(t('Enable 2FA'))}</button></form></div>`}
+        </div></div>`;
+    }
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Access'))}</h2><p>${esc(t('Access'))}</p></div></div>
+      <div class="tabs">${tabs.map(([id, label]) => `<button type="button" data-tab="${id}" class="${tab === id ? 'active' : ''}">${esc(t(label))}</button>`).join('')}</div><div id="access-body">${body}</div>`;
+
+    $$('[data-tab]', el).forEach((b) => b.onclick = () => { S.accessTab = b.dataset.tab; showPage(); });
+
+    if (tab === 'admins') {
+      const admins = await api('GET', '/api/admins');
+      const byName = Object.fromEntries(admins.map((a) => [a.username, a]));
+      const openAdmin = (a) => modal({
+        title: a ? t('Edit') + ' · ' + a.username : t('Add admin'),
+        body: `${a ? '' : fInput('username', 'Username', '', 'required minlength="3"')}
+          ${fSelect('role', 'Role', [['owner', t('Owner')], ['admin', t('Admin')], ['viewer', t('Viewer')]], a ? a.role : 'admin')}
+          ${fInput('password', 'Password', '', a ? 'type="password" minlength="8" placeholder="' + esc(t('Optional')) + '"' : 'type="password" required minlength="8"')}`,
+        onSubmit: async (fd) => {
+          const body = { username: fdGet(fd, 'username'), role: fdGet(fd, 'role'), password: fdGet(fd, 'password') };
+          if (a) await api('PUT', '/api/admins/' + encodeURIComponent(a.username), { role: body.role, password: body.password });
+          else await api('POST', '/api/admins', body);
+          toast(t('Saved')); showPage();
+        },
+      });
+      const add = $('#add-admin', el); if (add) add.onclick = () => openAdmin(null);
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const a = byName[b.dataset.name]; if (!a) return;
+        if (b.dataset.act === 'edit-admin') openAdmin(a);
+        else if (b.dataset.act === 'del-admin') confirmModal(async () => { await api('DELETE', '/api/admins/' + encodeURIComponent(a.username)); toast(t('Deleted')); showPage(); });
+      });
+    } else if (tab === 'tokens') {
+      const add = $('#add-token', el);
+      if (add) add.onclick = () => modal({
+        title: t('Create token'),
+        body: `${fInput('name', 'Name', '', 'required')}${fCheck('write', 'Write', false)}<p class="muted small">${esc(t('Read'))} + ${esc(t('Write'))}</p>`,
+        onSubmit: async (fd) => {
+          const scopes = ['read']; if (fd.get('write') === 'on') scopes.push('write');
+          const res = await api('POST', '/api/tokens', { name: fdGet(fd, 'name'), scopes });
+          toast(t('Created')); await showPage();
+          // The outer modal closes itself right after this callback returns, so
+          // show the one-time token modal on the next tick.
+          setTimeout(() => {
+            const m = modal({
+              title: t('Token'), hideSubmit: true,
+              body: `<p class="small muted">${esc(t('Copy this token now. It will not be shown again.'))}</p>
+                <textarea class="mono" rows="3" readonly onclick="this.select()">${esc(res.token)}</textarea>
+                <div class="row mt"><button type="button" class="btn btn-primary btn-sm" id="copy-new-token">${esc(t('Copy token'))}</button></div>`,
+              onSubmit: async () => {},
             });
-            toast('تنظیمات ذخیره شد');
-            await refreshAll();
-            renderApp();
-          } catch (err) {
-            errBox.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
-          }
+            const cb = $('#copy-new-token', m.form);
+            if (cb) cb.onclick = () => copyText(res.token, t('Copied'));
+          }, 0);
+        },
+      });
+      el.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        if (b.dataset.act === 'copy-token') copyText(b.dataset.token, t('Copied'));
+        else if (b.dataset.act === 'del-token') confirmModal(async () => { await api('DELETE', '/api/tokens/' + b.dataset.id); toast(t('Deleted')); showPage(); });
+      });
+    } else if (tab === 'security') {
+      const pwForm = $('#pw-form', el);
+      if (pwForm) pwForm.addEventListener('submit', async (e) => {
+        e.preventDefault(); const fd = new FormData(pwForm);
+        try { await api('POST', '/api/change-password', { current_password: fdGet(fd, 'current_password'), new_password: fdGet(fd, 'new_password') }); toast(t('Saved')); pwForm.reset(); }
+        catch (ex) { $('#pw-err', el).textContent = ex.message; }
+      });
+      const startBtn = $('#tfa-start', el);
+      if (startBtn) startBtn.onclick = async () => {
+        try {
+          const res = await api('POST', '/api/2fa/setup');
+          const box = $('#tfa-box', el);
+          box.innerHTML = `<p class="muted small">${esc(t('Scan this secret in your authenticator app, then enter the generated code.'))}</p>
+            <div class="row mb"><code class="mono">${esc(res.secret)}</code><button class="btn btn-sm" type="button" id="copy-sec">${esc(t('Copy'))}</button></div>
+            <div class="small muted mono" style="word-break:break-all">${esc(res.otpauth_url)}</div>`;
+          $('#copy-sec', box).onclick = () => copyText(res.secret, t('Copied'));
+          $('#tfa-enable-wrap', el).style.display = '';
+        } catch (ex) { toast(ex.message, 'err'); }
+      };
+      const enForm = $('#tfa-enable', el);
+      if (enForm) enForm.addEventListener('submit', async (e) => {
+        e.preventDefault(); const fd = new FormData(enForm);
+        try { await api('POST', '/api/2fa/enable', { code: fdGet(fd, 'code') }); toast(t('Saved')); showPage(); }
+        catch (ex) { $('#tfa-err', el).textContent = ex.message; }
+      });
+      const disForm = $('#tfa-disable', el);
+      if (disForm) disForm.addEventListener('submit', async (e) => {
+        e.preventDefault(); const fd = new FormData(disForm);
+        try { await api('POST', '/api/2fa/disable', { code: fdGet(fd, 'code'), password: fdGet(fd, 'password') }); toast(t('Saved')); showPage(); }
+        catch (ex) { $('#tfa-err', el).textContent = ex.message; }
+      });
+    }
+  };
+
+  // ---------- Settings ----------
+  PAGES.settings = async (el) => {
+    const s = await api('GET', '/api/settings');
+    const fmts = ['links', 'base64', 'clash', 'singbox', 'xray', 'wireguard', 'openvpn'];
+    const fmtOpts = fmts.map((f) => [f, (S.meta.formats || []).includes(f) ? f : f + ' (n/a)']);
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Settings'))}</h2><p>SpeedVPN v${esc(s.version || '')}</p></div></div>
+      <div class="card" style="max-width:760px"><form id="settings-form">
+        ${fInput('panel_base_url', 'Panel base URL', s.panel_base_url || '', 'placeholder="' + esc(s.detected_base_url || '') + '"')}
+        <p class="small muted">${esc(t('Optional'))}: ${esc(s.detected_base_url || '')}</p>
+        ${fInput('sub_title', 'Subscription title', s.sub_title || 'SpeedVPN', 'required maxlength="40"')}
+        <div class="field-row">${fNum('sub_update_hours', 'Update interval (hours)', s.sub_update_hours || 12, 'min="1" max="168"')}${fNum('snapshot_interval', 'Snapshot interval (seconds)', s.snapshot_interval || 10, 'min="1" max="3600"')}</div>
+        ${fSelect('default_format', 'Default subscription format', fmtOpts, s.default_format || 'links')}
+        ${fInput('node_script_url', 'Node script URL', s.node_script_url || '', 'placeholder="' + esc(s.default_script || '') + '"')}
+        ${fSelect('language', 'Default language', [['en', 'English'], ['fa', 'فارسی']], s.language || 'en')}
+        <div class="err" id="set-err"></div>
+        <button class="btn btn-primary" type="submit">${esc(t('Save'))}</button>
+      </form></div>`;
+    const form = $('#settings-form', el);
+    if (!canWrite()) { $$('input,select,button', form).forEach((x) => x.disabled = true); }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); const fd = new FormData(form);
+      try {
+        await api('PUT', '/api/settings', {
+          panel_base_url: fdGet(fd, 'panel_base_url'), sub_title: fdGet(fd, 'sub_title'),
+          sub_update_hours: fdNum(fd, 'sub_update_hours'), default_format: fdGet(fd, 'default_format'),
+          node_script_url: fdGet(fd, 'node_script_url'), snapshot_interval: fdNum(fd, 'snapshot_interval'),
+          language: fdGet(fd, 'language'),
         });
-      }
-      const pf = $('#password-form');
-      if (pf) {
-        pf.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const errBox = $('#password-err');
-          errBox.innerHTML = '';
-          if ($('#pf-new').value !== $('#pf-new2').value) {
-            errBox.innerHTML = '<div class="error-box">تکرار رمز جدید مطابقت ندارد</div>';
-            return;
-          }
-          try {
-            await api('POST', '/api/change-password', { current_password: $('#pf-cur').value, new_password: $('#pf-new').value });
-            errBox.innerHTML = '<div class="error-box" style="background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.35);color:#bbf7d0">رمز عبور با موفقیت تغییر کرد</div>';
-            pf.reset();
-          } catch (err) {
-            errBox.innerHTML = `<div class="error-box">${esc(err.message)}</div>`;
-          }
-        });
-      }
+        toast(t('Saved'));
+        S.state = await api('GET', '/api/state');
+        renderShell(); showPage();
+      } catch (ex) { $('#set-err', el).textContent = ex.message; }
+    });
+  };
+
+  async function showPage() {
+    // Use a fresh <main> for every page render so per-page event listeners are
+    // discarded automatically instead of accumulating across navigations.
+    const old = $('#page');
+    if (!old) return;
+    const el = old.cloneNode(false);
+    old.replaceWith(el);
+    el.innerHTML = `<div class="boot" style="min-height:200px">${esc(t('Loading…'))}</div>`;
+    const fn = PAGES[S.view] || PAGES.dashboard;
+    try { await fn(el); } catch (ex) {
+      if (ex && ex.status === 401) { S.me = null; S.state.authenticated = false; bootAuth(); return; }
+      pageError(el, ex);
     }
-  }
-
-  // ================= MODALS =================
-
-  function openModal(html, wide = false) {
-    const root = $('#modal-root');
-    root.innerHTML = `<div class="modal-back" data-backdrop="1"><div class="modal ${wide ? 'wide' : ''}">${html}</div></div>`;
-    document.body.style.overflow = 'hidden';
-  }
-  function closeModal() {
-    $('#modal-root').innerHTML = '';
-    document.body.style.overflow = '';
-  }
-
-  // ================= GLOBAL EVENTS =================
-
-  document.addEventListener('click', async (e) => {
-    // backdrop click closes the modal
-    if (e.target && e.target.dataset && e.target.dataset.backdrop) {
-      closeModal();
-      return;
-    }
-    const el = e.target.closest('[data-action]');
-    if (!el) return;
-    const action = el.dataset.action;
-    const id = el.dataset.id ? Number(el.dataset.id) : 0;
-    try {
-      switch (action) {
-        case 'nav': {
-          const view = el.dataset.view || 'dashboard';
-          closeModal();
-          if (view === S.view) { renderApp(); } else { await go(view); }
-          break;
-        }
-        case 'logout': await doLogout(); break;
-        case 'modal-close': closeModal(); break;
-        case 'copy': await copyText(COPY[el.dataset.key] || ''); break;
-        case 'user-add': openUserModal(null); break;
-        case 'user-edit': openUserModal(S.users.find((u) => u.id === id)); break;
-        case 'user-del': confirmDeleteUser(id); break;
-        case 'user-reset': await userAction(id, 'reset-traffic'); break;
-        case 'user-revoke': await userAction(id, 'revoke'); break;
-        case 'node-add': openNodeModal(null); break;
-        case 'node-edit': openNodeModal(S.nodes.find((n) => n.id === id)); break;
-        case 'node-del': confirmDeleteNode(id); break;
-        case 'node-reset': await nodeReset(id); break;
-        case 'node-install': openInstallModal(S.nodes.find((n) => n.id === id)); break;
-      }
-    } catch (err) {
-      toast(err.message || 'خطای غیرمنتظره', 'err');
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && $('#modal-root').innerHTML.trim()) closeModal();
-  });
-
-  // periodic refresh for dashboard and nodes (paused while a modal is open)
-  setInterval(async () => {
-    if (!S.authed) return;
-    if ($('#modal-root').innerHTML.trim()) return;
-    if (S.view === 'dashboard' || S.view === 'nodes') {
-      await refreshAll();
-      if (S.authed && !$('#modal-root').innerHTML.trim()) renderApp();
-    }
-  }, 15000);
-
-  // ================= BOOT =================
-
-  async function boot() {
-    let st;
-    try {
-      st = await api('GET', '/api/state');
-    } catch (err) {
-      $('#app').innerHTML = authShell(`<div class="error-box">${esc(err.message)}</div><button class="btn btn-block" onclick="location.reload()">تلاش دوباره</button>`);
-      return;
-    }
-    S.setupDone = st.setup_done;
-    S.authed = st.authenticated;
-    S.username = st.username || '';
-    if (!S.setupDone) { renderSetup(); return; }
-    if (!S.authed) { renderLogin(); return; }
-    await refreshAll();
-    if (S.authed) renderApp();
   }
 
   boot();
