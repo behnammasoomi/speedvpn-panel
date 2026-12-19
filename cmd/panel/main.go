@@ -159,6 +159,10 @@ func main() {
 	}
 	mux.Handle("/", spaHandler(sub, http.FileServerFS(sub)))
 
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go app.licenseLoop(ctx)
+
 	srv := &http.Server{
 		Addr:              *listen,
 		Handler:           logMW(mux),
@@ -168,8 +172,6 @@ func main() {
 		IdleTimeout:       120 * time.Second,
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

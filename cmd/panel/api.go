@@ -18,7 +18,7 @@ import (
 
 const (
 	cookieName   = "sv_session"
-	panelVersion = "0.2.0"
+	panelVersion = "0.3.0"
 )
 
 type userView struct {
@@ -106,6 +106,13 @@ type api struct {
 
 	loginMu sync.Mutex
 	logins  map[string]*loginState
+
+	// licensing
+	licHTTP       *http.Client
+	licSyncMu     sync.Mutex
+	licAdminMu    sync.Mutex
+	licAdminToken string
+	licAdminExp   int64
 }
 
 type loginState struct {
@@ -114,7 +121,11 @@ type loginState struct {
 }
 
 func newAPI(s *Store) *api {
-	return &api{store: s, logins: map[string]*loginState{}}
+	return &api{
+		store:   s,
+		logins:  map[string]*loginState{},
+		licHTTP: &http.Client{Timeout: licenseHTTPTimeout},
+	}
 }
 
 // ---------- helpers ----------
@@ -356,6 +367,8 @@ func (a *api) handleState(w http.ResponseWriter, r *http.Request) {
 		resp["authenticated"] = true
 		resp["username"] = p.Username
 		resp["role"] = p.Role
+		now := time.Now().Unix()
+		a.store.Read(func(st *State) { resp["license"] = licensePublicInfo(st, now) })
 	}
 	writeJSON(w, http.StatusOK, resp)
 }
@@ -705,7 +718,12 @@ func (a *api) handleUserCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	now := time.Now().Unix()
 	var created *User
+	var gate licenseGateResult
 	err := a.store.Write(func(st *State) error {
+		if res := licenseCreateGate(st, now); !res.OK {
+			gate = res
+			return errLicenseGate
+		}
 		u := &User{
 			ID: st.NextUserID, Name: in.Name, Note: strings.TrimSpace(in.Note),
 			UUID: newUUID(), Password: randPassword(), SubToken: randHex(16),
@@ -723,6 +741,15 @@ func (a *api) handleUserCreate(w http.ResponseWriter, r *http.Request) {
 		return nil
 	})
 	if err != nil {
+		if errors.Is(err, errLicenseGate) {
+			now2 := time.Now().Unix()
+			var view map[string]any
+			a.store.Read(func(st *State) { view = a.licenseView(st, now2) })
+			writeJSON(w, http.StatusForbidden, map[string]any{
+				"error": gate.Message, "code": gate.Code, "license": view,
+			})
+			return
+		}
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
@@ -1595,6 +1622,20 @@ func (a *api) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/settings", a.requireAuth(a.handleSettingsGet))
 	mux.HandleFunc("PUT /api/settings", a.requireWrite(a.handleSettingsPut))
 	mux.HandleFunc("POST /api/change-password", a.requireWrite(a.handleChangePassword))
+
+	// licensing (owner only)
+	mux.HandleFunc("GET /api/license", a.requireOwner(a.handleLicenseGet))
+	mux.HandleFunc("PUT /api/license", a.requireOwner(a.handleLicensePut))
+	mux.HandleFunc("DELETE /api/license", a.requireOwner(a.handleLicenseDelete))
+	mux.HandleFunc("POST /api/license/check", a.requireOwner(a.handleLicenseCheck))
+	mux.HandleFunc("POST /api/license/admin/login", a.requireOwner(a.handleLicenseAdminLogin))
+	mux.HandleFunc("POST /api/license/admin/logout", a.requireOwner(a.handleLicenseAdminLogout))
+	mux.HandleFunc("GET /api/license/admin/data", a.requireOwner(a.handleLicenseAdminData))
+	mux.HandleFunc("POST /api/license/admin/create", a.requireOwner(a.handleLicenseAdminProxy("admin_create_licenses")))
+	mux.HandleFunc("POST /api/license/admin/license", a.requireOwner(a.handleLicenseAdminProxy("admin_license_action")))
+	mux.HandleFunc("POST /api/license/admin/install", a.requireOwner(a.handleLicenseAdminProxy("admin_install_action")))
+	mux.HandleFunc("PUT /api/license/admin/settings", a.requireOwner(a.handleLicenseAdminProxy("admin_save_settings")))
+	mux.HandleFunc("POST /api/license/admin/password", a.requireOwner(a.handleLicenseAdminPassword))
 
 	mux.HandleFunc("POST /api/node/sync", a.handleNodeSync)
 	mux.HandleFunc("GET /sub/{token}", a.handleSub)

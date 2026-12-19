@@ -249,6 +249,7 @@ type State struct {
 	APITokens      []*APIToken         `json:"api_tokens"`
 	Audit          []*AuditEntry       `json:"audit"`
 	Settings       Settings            `json:"settings"`
+	License        LicenseState        `json:"license"`
 	NextUserID     int64               `json:"next_user_id"`
 	NextNodeID     int64               `json:"next_node_id"`
 	NextInboundID  int64               `json:"next_inbound_id"`
@@ -411,6 +412,19 @@ func (s *Store) normalize() {
 	}
 	if !st.SetupDone && st.SetupToken == "" {
 		st.SetupToken = randHex(16)
+	}
+	if st.License.InstallID == "" {
+		st.License.InstallID = randHex(16)
+	}
+	if strings.TrimSpace(st.License.ServerURL) == "" {
+		u := strings.TrimSpace(os.Getenv("SPEEDVPN_LICENSE_SERVER"))
+		if u == "" {
+			u = defaultLicenseServerURL
+		}
+		st.License.ServerURL = u
+	}
+	if st.License.TrialLimit <= 0 {
+		st.License.TrialLimit = defaultTrialLimit
 	}
 
 	if st.SchemaVersion < schemaVer {

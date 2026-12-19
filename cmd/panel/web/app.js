@@ -70,6 +70,56 @@
     'Subscription formats': 'فرمت‌های اشتراک', 'Raw link': 'لینک خام', 'Expiry': 'انقضا',
     'Copy token': 'کپی توکن', 'Copy this token now. It will not be shown again.': 'این توکن را همین حالا کپی کنید؛ دیگر نمایش داده نمی‌شود.',
   };
+  Object.assign(FA, {
+    'License': 'لایسنس', 'License status': 'وضعیت لایسنس',
+    'License active': 'لایسنس فعال است', 'Your license is active. Enjoy unlimited users!': 'لایسنس شما فعال است؛ بدون محدودیت کاربر استفاده کنید.',
+    'Trial installation': 'نصب آزمایشی', 'This server is in trial mode. Activate a license key to unlock unlimited users.': 'این سرور در حالت آزمایشی است. برای رفع محدودیت کاربران، کلید لایسنس را فعال کنید.',
+    'License pending verification': 'لایسنس در انتظار تأیید', 'The license key is waiting to be verified by the license server.': 'کلید لایسنس در انتظار تأیید توسط سرور لایسنس است.',
+    'Invalid license key': 'کلید لایسنس نامعتبر', 'The license key is not valid.': 'کلید لایسنس معتبر نیست.',
+    'License in use elsewhere': 'لایسنس روی سرور دیگری فعال است', 'This license key is already activated on another server.': 'این کلید لایسنس قبلاً روی سرور دیگری فعال شده است.',
+    'License disabled': 'لایسنس غیرفعال شده', 'This license key has been disabled by the seller.': 'این کلید لایسنس توسط فروشنده غیرفعال شده است.',
+    'License expired': 'لایسنس منقضی شده', 'This license has expired.': 'مدت اعتبار این لایسنس به پایان رسیده است.',
+    'Installation blocked': 'نصب مسدود شده', 'This installation has been blocked by the seller.': 'این نصب توسط فروشنده مسدود شده است.',
+    'License released': 'لایسنس آزاد شده', 'This license was released from this server. Re-enter the key to activate it again, or contact support.': 'این لایسنس توسط فروشنده از این سرور آزاد شد. برای فعال‌سازی مجدد، کلید را دوباره وارد کنید یا با پشتیبانی تماس بگیرید.',
+    'Licensed': 'لایسنس‌دار', 'Trial': 'آزمایشی', 'Pending': 'در انتظار تأیید', 'Invalid': 'نامعتبر', 'In use': 'روی سرور دیگر', 'Released': 'آزادشده', 'Blocked': 'مسدود', 'Unused': 'استفاده‌نشده',
+    'Could not reach the license server; using the last verified license until it expires.': 'ارتباط با سرور لایسنس برقرار نشد؛ از آخرین لایسنس تأییدشده تا زمان انقضا استفاده می‌شود.',
+    'Check now': 'بررسی وضعیت', 'Remove key': 'حذف کلید', 'Checked': 'بررسی شد', 'Could not reach the license server.': 'ارتباط با سرور لایسنس برقرار نشد.',
+    'License key removed.': 'کلید لایسنس حذف شد.', 'Activate license': 'فعال‌سازی لایسنس',
+    'Enter the license key you received from the seller. Each license can be active on one server at a time.': 'کلید لایسنسی را که از فروشنده دریافت کرده‌اید وارد کنید. هر لایسنس در هر لحظه فقط روی یک سرور فعال می‌شود.',
+    'License key': 'کلید لایسنس', 'License key is required': 'کلید لایسنس را وارد کنید',
+    'Saved. The key will be verified when the license server is reachable.': 'ذخیره شد. پس از دسترسی به سرور لایسنس، کلید بررسی می‌شود.',
+    'Key activated successfully.': 'کلید لایسنس با موفقیت فعال شد.',
+    'Contact support': 'ارتباط با پشتیبانی', 'Need a license or a hand? Contact the seller through Telegram or WhatsApp.': 'برای دریافت لایسنس یا راهنمایی، از طریق تلگرام یا واتس‌اپ با فروشنده در ارتباط باشید.',
+    'Contact details have not been set by the seller yet.': 'فروشنده هنوز اطلاعات ارتباطی را تنظیم نکرده است.',
+    'Install ID': 'شناسه نصب', 'Copy ID': 'کپی شناسه', 'Support ID': 'آیدی پشتیبانی', 'License server': 'سرور لایسنس',
+    'Telegram': 'تلگرام', 'WhatsApp': 'واتس‌اپ', 'Last check': 'آخرین بررسی', 'Verified': 'تأیید شده', 'Offline / not verified': 'آفلاین / تأیید نشده',
+    'Lifetime license': 'لایسنس دائمی', '{n} months': '{n} ماهه', 'Lifetime': 'دائمی', 'Activated at': 'زمان فعال‌سازی', 'Expires': 'انقضا', 'Activated IP': 'IP فعال‌سازی',
+    'Trial limit': 'سقف آزمایشی', '{n} days left': '{n} روز باقی‌مانده', '{n} users remaining in trial': '{n} کاربر باقی‌مانده در حالت آزمایشی', 'Unlimited users': 'کاربران نامحدود',
+    'License management': 'مدیریت لایسنس', 'Manage trial installations, issue licenses and control activation on the license server.': 'نصب‌های آزمایشی، صدور لایسنس و کنترل فعال‌سازی را روی سرور لایسنس مدیریت کنید.',
+    'Enter the license admin password to manage installs and licenses.': 'برای مدیریت نصب‌ها و لایسنس‌ها، رمز مدیریت لایسنس را وارد کنید.',
+    'Admin password': 'رمز مدیریت لایسنس', 'Unlock': 'ورود به مدیریت', 'Unlocked': 'مدیریت لایسنس باز شد', 'Incorrect admin password': 'رمز مدیریت لایسنس اشتباه است',
+    'Lock': 'خروج', 'Locked': 'مدیریت لایسنس قفل شد', 'Refresh': 'بروزرسانی', 'Change admin password': 'تغییر رمز مدیریت لایسنس',
+    'Free installs': 'نصب‌های رایگان', 'New license': 'لایسنس جدید', 'Total installs': 'کل نصب‌ها', 'Licensed installs': 'نصب‌های لایسنس‌دار', 'Online (24h)': 'آنلاین (24 ساعت)',
+    'Total licenses': 'کل لایسنس‌ها', 'Active licenses': 'لایسنس‌های فعال', 'Unused licenses': 'لایسنس‌های استفاده‌نشده', 'Expired / disabled': 'منقضی / غیرفعال',
+    'This server': 'این سرور', 'Install': 'نصب', 'Panel URL': 'آدرس پنل', 'Users': 'کاربران', 'users': 'کاربر', 'Last seen': 'آخرین مشاهده', 'No free installs': 'هیچ نصب رایگانی ثبت نشده است',
+    'Block': 'مسدود کردن', 'Unblock': 'رفع مسدودیت', 'Set limit': 'تعیین سقف', 'Server': 'سرور', 'Not activated yet': 'هنوز فعال نشده', 'Starts on activation': 'از زمان فعال‌سازی',
+    'Release': 'آزادسازی', 'Extend': 'تمدید', 'No licenses yet': 'هنوز لایسنس ایجاد نشده', 'Duration': 'مدت', 'Count': 'تعداد', 'Create license': 'ایجاد لایسنس',
+    '{n} license(s) created.': '{n} لایسنس ایجاد شد.', 'New licenses': 'لایسنس‌های جدید', 'Copy these keys now and send them to the customer.': 'این کلیدها را کپی کرده و برای مشتری بفرستید.', 'Copy all': 'کپی همه',
+    'Contact settings': 'تنظیمات ارتباطی', 'Shown to customers in the limit-reached window and on the License page.': 'در پنجره رسیدن به محدودیت و صفحه لایسنس به مشتری نمایش داده می‌شود.',
+    'Default trial limit': 'سقف پیش‌فرض آزمایشی', 'Changes the password used to unlock License management. You will stay signed in on this panel.': 'رمز ورود به مدیریت لایسنس را تغییر می‌دهد. نشست فعلی این پنل باز می‌ماند.',
+    'Confirm new password': 'تکرار رمز جدید', 'New passwords do not match.': 'رمزهای جدید یکسان نیستند.', 'Password changed': 'رمز تغییر یافت', 'Current password is incorrect.': 'رمز فعلی اشتباه است.',
+    'Set trial limit': 'تعیین سقف آزمایشی', 'Use 0 to use the default trial limit.': 'عدد 0 یعنی استفاده از سقف پیش‌فرض آزمایشی.',
+    'Trial limit reached': 'سقف کاربران آزمایشی پر شد', 'Trial limit reached ({used} of {limit} users). Activate a license to add more users.': 'سقف نسخه آزمایشی ({used} از {limit} کاربر) پر شده است. برای افزودن کاربر بیشتر لایسنس را فعال کنید.',
+    'License required': 'نیاز به لایسنس', 'SpeedVPN License': 'لایسنس SpeedVPN', 'Send your installation ID to the seller to receive a license key.': 'شناسه نصب خود را برای فروشنده بفرستید تا کلید لایسنس دریافت کنید.',
+    'Only the owner account can activate a license.': 'فقط حساب مالک می‌تواند لایسنس را فعال کند.', 'Enter license key': 'ورود کلید لایسنس', 'Upgrade / Activate': 'ارتقا / فعال‌سازی لایسنس',
+    'Block installation': 'مسدود کردن نصب', 'Blocked installations cannot add users or activate licenses until unblocked.': 'نصب مسدودشده تا زمان رفع مسدودیت نمی‌تواند کاربر بسازد یا لایسنس فعال کند.',
+    'Delete installation': 'حذف نصب', 'Deleting the installation frees its license. Continue?': 'با حذف این نصب، لایسنس آن آزاد می‌شود. ادامه می‌دهید؟',
+    'Release license': 'آزادسازی لایسنس', 'The current server will be disconnected from this license and you can activate it on another server.': 'سرور فعلی از این لایسنس جدا می‌شود و می‌توانید آن را روی سرور دیگری فعال کنید.',
+    'Delete license': 'حذف لایسنس', 'Delete this license? A server using it will return to trial mode.': 'این لایسنس حذف شود؟ سروری که از آن استفاده می‌کند به حالت آزمایشی برمی‌گردد.',
+    'Extend license': 'تمدید لایسنس', 'Extend (months)': 'تمدید (ماه)', 'Admin session expired. Enter the password again.': 'نشست مدیریت منقضی شد. رمز را دوباره وارد کنید.',
+    'Only the owner account can access licensing.': 'فقط حساب مالک به بخش لایسنس دسترسی دارد.', 'Confirm': 'تأیید',
+    'Remove the license key from this panel? The server will return to trial mode.': 'کلید لایسنس از این پنل حذف شود؟ سرور به حالت آزمایشی برمی‌گردد.',
+  });
   let lang = localStorage.getItem('svp_lang') || 'en';
   function t(k, vars) {
     let s = lang === 'fa' ? (FA[k] || k) : k;
@@ -92,6 +142,8 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang]');
     if (b) { setLang(b.dataset.lang); }
+    const c = e.target.closest('[data-copy]');
+    if (c) { copyText(c.dataset.copy); }
   });
 
   // ---------- state & api ----------
@@ -181,7 +233,7 @@
     const back = $('.modal-back', root);
     const form = $('#modal-form', root);
     const err = $('#modal-err', root);
-    const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+    const close = () => { if (back.isConnected) root.innerHTML = ''; document.removeEventListener('keydown', onKey); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
     const cancelBtn = $('#modal-cancel', root);
@@ -319,12 +371,16 @@
     { group: 'Overview', items: [['dashboard', 'Dashboard', '▦']] },
     { group: 'Network', items: [['nodes', 'Nodes', '▤'], ['inbounds', 'Inbounds', '⇄'], ['tunnels', 'Tunnels', '⇢'], ['services', 'Services', '♥']] },
     { group: 'Management', items: [['users', 'Users', '☺'], ['plans', 'Plans', '★'], ['certificates', 'Certificates', '⛨'], ['templates', 'Templates', '❖']] },
-    { group: 'System', items: [['access', 'Access', '⚿'], ['settings', 'Settings', '⚙']] },
+    { group: 'System', items: [['license', 'License', '◈'], ['access', 'Access', '⚿'], ['settings', 'Settings', '⚙']] },
   ];
 
   function renderShell() {
-    const navHtml = NAV.map((g) => `<div class="group">${esc(t(g.group))}</div>` + g.items.map(([id, label, ico]) =>
-      `<button type="button" data-view="${id}" class="${S.view === id ? 'active' : ''}"><span class="ico">${ico}</span><span>${esc(t(label))}</span></button>`).join('')).join('');
+    const navHtml = NAV.map((g) => {
+      const items = g.items.filter(([id]) => id !== 'license' || isOwner());
+      if (!items.length) return '';
+      return `<div class="group">${esc(t(g.group))}</div>` + items.map(([id, label, ico]) =>
+        `<button type="button" data-view="${id}" class="${S.view === id ? 'active' : ''}"><span class="ico">${ico}</span><span>${esc(t(label))}</span></button>`).join('');
+    }).join('');
     $('#app').innerHTML = `
       <div class="topbar">
         <div class="top-brand"><img src="/icon.svg" alt=""><div><b>SpeedVPN</b><br><span>${esc(S.state.sub_title || 'Panel')} · v${esc(S.state.version || '')}</span></div></div>
@@ -347,6 +403,7 @@
   }
   function parseHash() {
     const v = (location.hash || '').replace(/^#\/?/, '');
+    if (v === 'license' && !isOwner()) return 'dashboard';
     return NAV.some((g) => g.items.some(([id]) => id === v)) ? v : 'dashboard';
   }
   async function enterApp() {
@@ -738,7 +795,23 @@
 
   // ---------- Users ----------
   PAGES.users = async (el) => {
-    const [users, plans] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/plans')]);
+    const [users, plans, st] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/plans'), api('GET', '/api/state')]);
+    if (st) S.state = st;
+    const li = S.state.license || null;
+    const liLimitMode = !!li && !li.licensed && (li.status === 'trial' || li.status === 'pending');
+    const liGated = !!li && !li.licensed && (liLimitMode ? li.users_used >= li.users_limit : true);
+    const liGateCode = liLimitMode ? 'license_limit' : (li ? 'license_' + li.status : 'license_limit');
+    const liBannerTitle = li ? t(liLimitMode ? 'Trial limit reached' : licMeta(li.status).title) : '';
+    const liBannerDesc = li ? t(liLimitMode
+      ? (li.users_used >= li.users_limit
+        ? 'Trial limit reached ({used} of {limit} users). Activate a license to add more users.'
+        : 'This server is in trial mode. Activate a license key to unlock unlimited users.')
+      : licMeta(li.status).desc, { used: li.users_used, limit: li.users_limit }) : '';
+    const liBanner = liGated ? `<div class="card lic-banner ${liLimitMode ? '' : 'bad'}">
+        <div class="row"><span class="lic-banner-ico">${liLimitMode ? '⏳' : licMeta(li.status).icon}</span>
+          <div class="grow"><b>${esc(liBannerTitle)}</b>
+          <div class="small muted">${esc(liBannerDesc)}</div></div>
+          <button type="button" class="btn btn-primary btn-sm" id="lic-banner-btn">${esc(t(isOwner() ? 'Upgrade / Activate' : 'Contact support'))}</button></div></div>` : '';
     const planName = Object.fromEntries(plans.map((p) => [p.id, p.name]));
     const subBase = location.origin;
     const rows = users.map((u) => {
@@ -763,6 +836,7 @@
 
     el.innerHTML = `<div class="page-head"><div><h2>${esc(t('Users'))}</h2><p>${esc(t('Users'))}: ${users.length} · ${esc(t('Plans'))}: ${plans.length}</p></div>
       ${canWrite() ? `<div class="head-actions"><button class="btn btn-primary" id="add-user">＋ ${esc(t('Add user'))}</button></div>` : ''}</div>
+      ${liBanner}
       <div class="card"><div class="table-wrap"><table>
         <thead><tr><th>${esc(t('Name'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Used'))}</th><th>${esc(t('Expiry'))}</th><th>${esc(t('Last used'))}</th><th>${esc(t('Actions'))}</th></tr></thead>
         <tbody>${rows}</tbody></table></div></div>`;
@@ -785,7 +859,7 @@
           ${fSelect('plan_id', 'Plan', planOpts, u ? String(u.plan_id || 0) : '0')}
           <div class="field-row">${fInput('data_limit_gb', 'Data limit (GB)', limitGB, 'type="number" step="0.01" min="0" placeholder="0 = unlimited"')}${fInput('expire_date', 'Expires at', dateVal(u ? u.expire_at : 0), 'type="date"')}</div>
           ${fCheck('enabled', 'Enabled', u ? u.enabled : true)}`,
-        onSubmit: async (fd) => {
+        onSubmit: async (fd, form, close) => {
           const gb = parseFloat(fdGet(fd, 'data_limit_gb')) || 0;
           const dateStr = fdGet(fd, 'expire_date');
           let expireAt = 0;
@@ -794,7 +868,16 @@
             name: fdGet(fd, 'name'), note: fdGet(fd, 'note'), plan_id: parseInt(fdGet(fd, 'plan_id'), 10) || 0,
             data_limit_bytes: Math.round(gb * GB), expire_at: expireAt, enabled: fd.get('enabled') === 'on',
           };
-          if (u) await api('PUT', '/api/users/' + u.id, body); else await api('POST', '/api/users', body);
+          try {
+            if (u) await api('PUT', '/api/users/' + u.id, body); else await api('POST', '/api/users', body);
+          } catch (ex) {
+            if (!u && ex.data && ex.data.code && String(ex.data.code).startsWith('license_')) {
+              close();
+              openLicenseGateModal(ex.data.license, ex.data.code);
+              return;
+            }
+            throw ex;
+          }
           toast(t('Saved')); showPage();
         },
       });
@@ -828,7 +911,17 @@
     };
 
     const addBtn = $('#add-user', el);
-    if (addBtn) addBtn.onclick = () => openForm(null);
+    if (addBtn) addBtn.onclick = async () => {
+      let cur = li;
+      try { const fresh = await api('GET', '/api/state'); if (fresh) { S.state = fresh; cur = fresh.license || cur; } } catch (e) { /* use cached */ }
+      if (cur && !cur.licensed) {
+        if (cur.status !== 'trial' && cur.status !== 'pending') { openLicenseGateModal(cur, 'license_' + cur.status); return; }
+        if (cur.users_used >= cur.users_limit) { openLicenseGateModal(cur, 'license_limit'); return; }
+      }
+      openForm(null);
+    };
+    const bannerBtn = $('#lic-banner-btn', el);
+    if (bannerBtn) bannerBtn.onclick = () => openLicenseGateModal(li, liGateCode);
     el.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
@@ -1191,6 +1284,548 @@
         S.state = await api('GET', '/api/state');
         renderShell(); showPage();
       } catch (ex) { $('#set-err', el).textContent = ex.message; }
+    });
+  };
+
+  // ---------- Licensing (owner only) ----------
+  function licMeta(status) {
+    const map = {
+      licensed: { cls: 'green', title: 'License active', desc: 'Your license is active. Enjoy unlimited users!', icon: '✓' },
+      trial: { cls: 'amber', title: 'Trial installation', desc: 'This server is in trial mode. Activate a license key to unlock unlimited users.', icon: '⏳' },
+      pending: { cls: 'amber', title: 'License pending verification', desc: 'The license key is waiting to be verified by the license server.', icon: '…' },
+      invalid: { cls: 'red', title: 'Invalid license key', desc: 'The license key is not valid.', icon: '✕' },
+      in_use: { cls: 'red', title: 'License in use elsewhere', desc: 'This license key is already activated on another server.', icon: '⚠' },
+      disabled: { cls: 'red', title: 'License disabled', desc: 'This license key has been disabled by the seller.', icon: '⛔' },
+      expired: { cls: 'red', title: 'License expired', desc: 'This license has expired.', icon: '⌛' },
+      blocked: { cls: 'red', title: 'Installation blocked', desc: 'This installation has been blocked by the seller.', icon: '⛔' },
+      released: { cls: 'amber', title: 'License released', desc: 'This license was released from this server. Re-enter the key to activate it again, or contact support.', icon: '↻' },
+    };
+    return map[status] || { cls: 'gray', title: 'Unknown', desc: '', icon: '?' };
+  }
+  function licStatusBadge(status) {
+    const labels = { licensed: 'Licensed', trial: 'Trial', pending: 'Pending', invalid: 'Invalid', in_use: 'In use', disabled: 'Disabled', expired: 'Expired', blocked: 'Blocked', released: 'Released' };
+    const m = licMeta(status);
+    return badge(m.cls === 'amber' ? 'amber' : m.cls === 'gray' ? 'gray' : m.cls, t(labels[status] || 'Unknown'));
+  }
+  function licStateBadge(state) {
+    const map = { active: ['green', 'Active'], unused: ['gray', 'Unused'], expired: ['red', 'Expired'], disabled: ['red', 'Disabled'] };
+    const [cls, label] = map[state] || ['gray', 'Unknown'];
+    return badge(cls, t(label));
+  }
+  function contactLinks(contact) {
+    const c = contact || {};
+    const out = { telegram: '', whatsapp: '', id: String(c.contact_id || '').trim() };
+    const tg = String(c.telegram || '').trim();
+    if (tg) out.telegram = /^https?:\/\//i.test(tg) ? tg : ('https://t.me/' + tg.replace(/^@/, '').replace(/\s+/g, ''));
+    const wa = String(c.whatsapp || '').trim();
+    if (wa) {
+      if (/^https?:\/\//i.test(wa)) out.whatsapp = wa;
+      else { const digits = wa.replace(/[^\d]/g, ''); out.whatsapp = digits ? ('https://wa.me/' + digits) : ''; }
+    }
+    return out;
+  }
+  const TG_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.6 20c-.2 1-.9 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8L18 6.7c.4-.3-.1-.5-.6-.2L6.7 13.4l-4.6-1.4c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.6 1z"/></svg>';
+  const WA_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-3-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1-1.5-.7-2.5-1.6-3.2-3-.1-.2-.1-.4.1-.5l.6-.8c.1-.2.1-.4 0-.5l-.7-1.6c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9 1-.9 2.2 0 1.3.9 2.5 1 2.7.1.2 1.7 2.8 4.3 3.8 1.6.7 2.3.8 3.1.6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/></svg>';
+  function contactButtonsHtml(contact, opts = {}) {
+    const l = contactLinks(contact);
+    const cls = opts.big ? 'btn-cta' : 'btn btn-sm';
+    const parts = [];
+    if (l.telegram) parts.push(`<a class="${cls} btn-telegram" href="${esc(l.telegram)}" target="_blank" rel="noopener">${TG_SVG}${esc(t('Telegram'))}</a>`);
+    if (l.whatsapp) parts.push(`<a class="${cls} btn-whatsapp" href="${esc(l.whatsapp)}" target="_blank" rel="noopener">${WA_SVG}${esc(t('WhatsApp'))}</a>`);
+    return parts.join('');
+  }
+  function confirmAction(title, body, submit, onYes) {
+    return modal({
+      title, submit: submit || t('Confirm'),
+      body: `<p class="muted">${esc(body)}</p>`,
+      onSubmit: async () => { await onYes(); },
+    });
+  }
+  async function refreshState() {
+    try { S.state = await api('GET', '/api/state'); } catch (e) { /* ignore */ }
+  }
+
+  function openLicenseGateModal(info, code) {
+    const lic = info || {};
+    const contact = lic.contact || {};
+    let st = lic.status || '';
+    if (!st && code) st = String(code).replace(/^license_/, '');
+    const isLimit = code === 'license_limit' || st === 'trial' || st === 'pending' || st === '';
+    const meta = licMeta(isLimit ? (st || 'trial') : st);
+    const title = isLimit ? t('Trial limit reached') : t(meta.title);
+    const desc = isLimit
+      ? t('Trial limit reached ({used} of {limit} users). Activate a license to add more users.', { used: lic.users_used ?? '—', limit: lic.users_limit || lic.trial_limit || 20 })
+      : t(meta.desc);
+    const used = Number(lic.users_used || 0), limit = Number(lic.users_limit || lic.trial_limit || 20);
+    const pct = isLimit && limit > 0 ? Math.min(100, Math.round(used * 100 / limit)) : 0;
+    const btns = contactButtonsHtml(contact, { big: true });
+    const l = contactLinks(contact);
+    const id = lic.install_id || '';
+    const hint = isOwner() ? 'Send your installation ID to the seller to receive a license key.' : 'Only the owner account can activate a license.';
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-back"><div class="modal limit-modal ${isLimit ? 'trial' : meta.cls}">
+      <button type="button" class="lic-x" data-close aria-label="close">×</button>
+      <div class="limit-hero"><div class="limit-ico">${meta.icon}</div>
+        <div><span class="limit-kicker">${esc(t(isLimit ? 'SpeedVPN License' : 'License required'))}</span><h3>${esc(title)}</h3></div></div>
+      <p class="limit-desc">${esc(desc)}</p>
+      ${isLimit ? `<div class="limit-progress"><div class="row" style="justify-content:space-between"><span class="small muted">${esc(t('Users'))}</span><b class="mono">${used} / ${limit}</b></div><div class="bar lic-bar"><i style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></i></div></div>` : ''}
+      ${(btns || l.id || id) ? `<div class="limit-support">
+        ${btns ? `<div class="limit-btns">${btns}</div>` : ''}
+        ${id ? `<div class="sup-id"><span class="muted small">${esc(t('Install ID'))}</span><code class="mono">${esc(id)}</code><button type="button" class="btn btn-sm" data-copy="${esc(id)}">${esc(t('Copy ID'))}</button></div>` : ''}
+        ${l.id ? `<div class="sup-id"><span class="muted small">${esc(t('Support ID'))}</span><code class="mono">${esc(l.id)}</code><button type="button" class="btn btn-sm" data-copy="${esc(l.id)}">${esc(t('Copy ID'))}</button></div>` : ''}
+      </div>` : ''}
+      <p class="small muted limit-hint">${esc(t(hint))}</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close>${esc(t('Close'))}</button>
+        ${isOwner() ? `<button type="button" class="btn btn-primary" id="limit-activate">${esc(t('Enter license key'))}</button>` : ''}
+      </div>
+    </div></div>`;
+    const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    root.querySelectorAll('[data-close]').forEach((b) => { b.onclick = close; });
+    const back = root.querySelector('.modal-back');
+    if (back) back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
+    const act = root.querySelector('#limit-activate');
+    if (act) act.onclick = () => {
+      close();
+      if (location.hash === '#/license') { S.view = 'license'; refreshNav(); showPage(); } else { location.hash = '#/license'; }
+    };
+  }
+
+  function openCreatedKeysModal(keys, reload) {
+    const root = $('#modal-root');
+    root.innerHTML = `<div class="modal-back"><div class="modal wide">
+      <h3>${esc(t('New licenses'))}</h3>
+      <p class="small muted">${esc(t('Copy these keys now and send them to the customer.'))}</p>
+      <div class="keys-list">${keys.map((k) => `<div class="key-item"><span class="mono">${esc(k.key)}</span><button type="button" class="btn btn-sm" data-copy="${esc(k.key)}">${esc(t('Copy'))}</button></div>`).join('')}</div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-copy="${esc(keys.map((k) => k.key).join('\n'))}">${esc(t('Copy all'))}</button>
+        <button type="button" class="btn btn-primary" id="keys-done">${esc(t('Done'))}</button>
+      </div>
+    </div></div>`;
+    const close = async () => { root.innerHTML = ''; if (reload) await reload(); };
+    root.querySelector('#keys-done').onclick = close;
+    const back = root.querySelector('.modal-back');
+    back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
+  }
+
+  function monthOptions() {
+    const out = [];
+    for (let i = 1; i <= 12; i++) out.push([String(i), t('{n} months', { n: i })]);
+    out.push(['lifetime', t('Lifetime')]);
+    return out;
+  }
+
+  function openNewLicenseModal(reload) {
+    modal({
+      title: t('New license'),
+      body: `<div class="field-row">${fSelect('duration', 'Duration', monthOptions(), '1')}${fNum('count', 'Count', 1, 'min="1" max="50" required')}</div>
+        ${fInput('note', 'Note', '', 'maxlength="200" placeholder="' + esc(t('Optional')) + '"')}`,
+      submit: t('Create license'),
+      onSubmit: async (fd) => {
+        const dsel = fdGet(fd, 'duration');
+        const lifetime = dsel === 'lifetime';
+        const months = lifetime ? 0 : (parseInt(dsel, 10) || 1);
+        const count = Math.max(1, Math.min(50, fdNum(fd, 'count') || 1));
+        const r = await api('POST', '/api/license/admin/create', { months, lifetime, count, note: fdGet(fd, 'note') });
+        toast(t('{n} license(s) created.', { n: r && r.keys ? r.keys.length : count }));
+        const keys = (r && r.keys) || [];
+        setTimeout(() => openCreatedKeysModal(keys, reload), 60);
+      },
+    });
+  }
+
+  function openLicenseSettingsModal(s, reload) {
+    modal({
+      title: t('Contact settings'),
+      body: `<p class="small muted">${esc(t('Shown to customers in the limit-reached window and on the License page.'))}</p>
+        ${fInput('telegram', 'Telegram', s.telegram || '', 'placeholder="https://t.me/username or @username"')}
+        ${fInput('whatsapp', 'WhatsApp', s.whatsapp || '', 'placeholder="https://wa.me/98912... or 98912..."')}
+        ${fInput('contact_id', 'Support ID', s.contact_id || '', 'maxlength="300" placeholder="' + esc(t('Optional')) + '"')}
+        ${fNum('trial_limit', 'Default trial limit', s.trial_limit || 20, 'min="1" max="100000" required')}`,
+      onSubmit: async (fd) => {
+        await api('PUT', '/api/license/admin/settings', {
+          telegram: fdGet(fd, 'telegram'), whatsapp: fdGet(fd, 'whatsapp'),
+          contact_id: fdGet(fd, 'contact_id'), trial_limit: Math.max(1, fdNum(fd, 'trial_limit') || 20),
+        });
+        try { await api('POST', '/api/license/check', {}); } catch (e) { /* ignore */ }
+        toast(t('Saved'));
+        await reload();
+      },
+    });
+  }
+
+  function openLicensePasswordModal(reload) {
+    modal({
+      title: t('Change admin password'),
+      body: `<p class="small muted">${esc(t('Changes the password used to unlock License management. You will stay signed in on this panel.'))}</p>
+        ${fInput('current_password', 'Current password', '', 'type="password" required autocomplete="off"')}
+        ${fInput('new_password', 'New password', '', 'type="password" required minlength="8" autocomplete="new-password"')}
+        ${fInput('confirm_password', 'Confirm new password', '', 'type="password" required minlength="8" autocomplete="new-password"')}`,
+      onSubmit: async (fd) => {
+        const np = fdGet(fd, 'new_password');
+        if (np !== fdGet(fd, 'confirm_password')) throw new Error(t('New passwords do not match.'));
+        try {
+          await api('POST', '/api/license/admin/password', { current_password: fdGet(fd, 'current_password'), new_password: np });
+        } catch (ex) {
+          if (/incorrect/i.test(ex.message || '')) throw new Error(t('Current password is incorrect.'));
+          throw ex;
+        }
+        toast(t('Password changed'));
+        await reload();
+      },
+    });
+  }
+
+  function licUsageHtml(lic) {
+    const used = lic.users_used || 0;
+    if (lic.licensed) {
+      return `<div class="lic-usage"><div class="lic-usage-top"><span>${esc(t('Users'))}</span><span class="row"><b>${used}</b> ${badge('green', t('Unlimited users'))}</span></div>
+        <div class="small muted">${esc(t('Your license is active. Enjoy unlimited users!'))}</div></div>`;
+    }
+    const limit = lic.users_limit || lic.trial_limit || 20;
+    const pct = limit > 0 ? Math.min(100, Math.round(used * 100 / limit)) : 0;
+    return `<div class="lic-usage"><div class="lic-usage-top"><span>${esc(t('Trial limit'))}</span><b class="mono">${used} / ${limit}</b></div>
+      <div class="bar lic-bar"><i style="width:${pct}%" class="${pct >= 100 ? 'full' : ''}"></i></div>
+      <div class="small muted">${esc(t('{n} users remaining in trial', { n: lic.remaining ?? Math.max(0, limit - used) }))}</div></div>`;
+  }
+
+  function licDetailsHtml(lic) {
+    const rows = [];
+    if (lic.status === 'licensed') {
+      rows.push([t('Plan'), lic.lifetime ? t('Lifetime license') : t('{n} months', { n: lic.months || 1 })]);
+      rows.push([t('Activated at'), fmtDateTime(lic.activated_at)]);
+      rows.push([t('Expires'), lic.lifetime ? t('Lifetime') : `${fmtDateTime(lic.expires_at)} <span class="badge amber">${esc(t('{n} days left', { n: lic.days_left || 0 }))}</span>`]);
+      if (lic.activated_ip) rows.push([t('Activated IP'), `<span class="mono">${esc(lic.activated_ip)}</span>`]);
+      if (lic.key) rows.push([t('License key'), `<span class="mono">${esc(lic.key)}</span> <button type="button" class="btn btn-sm" data-copy="${esc(lic.key)}">${esc(t('Copy'))}</button>`]);
+    } else {
+      rows.push([t('Install ID'), `<span class="mono">${esc(lic.install_id)}</span> <button type="button" class="btn btn-sm" data-copy="${esc(lic.install_id)}">${esc(t('Copy ID'))}</button>`]);
+      rows.push([t('Trial limit'), esc(String(lic.trial_limit || 20)) + ' ' + esc(t('users'))]);
+      if (lic.key) rows.push([t('License key'), `<span class="mono">${esc(lic.key)}</span> <button type="button" class="btn btn-sm" data-copy="${esc(lic.key)}">${esc(t('Copy'))}</button>`]);
+    }
+    rows.push([t('Last check'), lic.last_check ? `${fmtRel(lic.last_check)} · ${lic.checked_ok ? badge('green', t('Verified')) : badge('amber', t('Offline / not verified'))}` : '—']);
+    return `<div class="lic-details">${rows.map(([k, v]) => `<div class="lic-row"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>`).join('')}</div>`;
+  }
+
+  function licHeroHtml(lic) {
+    const m = licMeta(lic.status);
+    const title = t(m.title), desc = t(m.desc);
+    const offlineNote = lic.licensed && !lic.checked_ok && lic.message
+      ? `<div class="lic-alert">${esc(t('Could not reach the license server; using the last verified license until it expires.'))}</div>` : '';
+    return `<div class="card lic-hero ${m.cls}">
+      <div class="lic-hero-main">
+        <div class="lic-emblem">${m.icon}</div>
+        <div class="grow">
+          <div class="row">${licStatusBadge(lic.status)}${lic.key_set ? `<span class="badge gray mono">${esc(lic.key)}</span>` : ''}</div>
+          <h3>${esc(title)}</h3>
+          <p class="muted">${esc(desc)}</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn" id="lic-check">${esc(t('Check now'))}</button>
+          ${lic.key_set ? `<button type="button" class="btn btn-danger" id="lic-remove">${esc(t('Remove key'))}</button>` : ''}
+        </div>
+      </div>
+      ${offlineNote}
+      <div class="lic-hero-grid">
+        ${licUsageHtml(lic)}
+        ${licDetailsHtml(lic)}
+      </div>
+    </div>`;
+  }
+
+  function licSupportCard(lic) {
+    const btns = contactButtonsHtml(lic.contact, { big: false });
+    const l = contactLinks(lic.contact);
+    const idRow = l.id ? `<div class="sup-id"><span class="muted small">${esc(t('Support ID'))}</span><code class="mono">${esc(l.id)}</code><button type="button" class="btn btn-sm" data-copy="${esc(l.id)}">${esc(t('Copy ID'))}</button></div>` : '';
+    return `<div class="card"><h3>${esc(t('Contact support'))}</h3>
+      <p class="small muted">${esc(t('Need a license or a hand? Contact the seller through Telegram or WhatsApp.'))}</p>
+      ${btns ? `<div class="sup-btns">${btns}</div>` : `<p class="small muted">${esc(t('Contact details have not been set by the seller yet.'))}</p>`}
+      ${idRow}
+      <div class="small muted" style="margin-top:10px">${esc(t('Install ID'))}: <span class="mono">${esc(lic.install_id)}</span> <button type="button" class="btn btn-sm" data-copy="${esc(lic.install_id)}">${esc(t('Copy ID'))}</button></div>
+      <div class="small muted" style="margin-top:6px">${esc(t('License server'))}: <span class="mono">${esc(lic.server_url || '')}</span></div>
+    </div>`;
+  }
+
+  function licActivateHtml(lic) {
+    return `<div class="grid2 lic-top">
+      <div class="card"><h3>${esc(t('Activate license'))}</h3>
+        <p class="small muted">${esc(t('Enter the license key you received from the seller. Each license can be active on one server at a time.'))}</p>
+        <form id="lic-form" autocomplete="off">
+          <div class="field"><label>${esc(t('License key'))}</label>
+            <input class="mono" id="lic-key" name="key" placeholder="SVPN-XXXX-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters"></div>
+          <div class="err" id="lic-err"></div>
+          <button type="submit" class="btn btn-primary" id="lic-submit">${esc(t('Activate license'))}</button>
+        </form>
+      </div>
+      ${licSupportCard(lic)}
+    </div>`;
+  }
+
+  function licStatsHtml(stats) {
+    const items = [
+      ['Total installs', stats.installs_total || 0],
+      ['Free installs', stats.installs_trial || 0],
+      ['Licensed installs', stats.installs_licensed || 0],
+      ['Online (24h)', stats.installs_online_24h || 0],
+      ['Total licenses', stats.licenses_total || 0],
+      ['Active licenses', stats.licenses_active || 0],
+      ['Unused licenses', stats.licenses_unused || 0],
+      ['Expired / disabled', (stats.licenses_expired || 0) + (stats.licenses_disabled || 0)],
+    ];
+    return `<div class="stats lic-stats">${items.map(([k, v]) => `<div class="stat"><div class="k">${esc(t(k))}</div><div class="v">${esc(String(v))}</div></div>`).join('')}</div>`;
+  }
+
+  function licFreeTableHtml(data) {
+    const rows = (data.installs || []).filter((i) => i.type !== 'licensed').map((i) => {
+      const self = i.install_id === data.self_install_id;
+      return `<tr>
+        <td><b>${esc(i.hostname || '—')}</b> ${self ? `<span class="badge green">${esc(t('This server'))}</span>` : ''}
+          <div class="small muted mono">${esc(i.install_id)}</div></td>
+        <td class="small">${i.panel_url ? `<a href="${esc(i.panel_url)}" target="_blank" rel="noopener" class="mono">${esc(i.panel_url)}</a>` : '<span class="muted">—</span>'}</td>
+        <td class="small mono">${esc(i.ip || '—')}</td>
+        <td class="small">${esc(i.version || '—')}</td>
+        <td class="small">${i.user_count}${i.effective_trial_limit ? ` / ${i.effective_trial_limit}` : ''}</td>
+        <td class="small nowrap">${i.last_seen ? fmtRel(i.last_seen) : '—'}<div class="muted">${i.first_seen ? fmtDate(i.first_seen) : ''}</div></td>
+        <td>${i.blocked ? badge('red', t('Blocked')) : badge('amber', t('Trial'))}${i.last_status ? `<div class="small muted">${esc(i.last_status)}</div>` : ''}</td>
+        <td><div class="row">
+          <button type="button" class="btn btn-sm" data-inst-act="${i.blocked ? 'unblock' : 'block'}" data-id="${esc(i.install_id)}">${esc(t(i.blocked ? 'Unblock' : 'Block'))}</button>
+          <button type="button" class="btn btn-sm" data-inst-limit="${esc(i.install_id)}" data-limit="${i.trial_limit || 0}">${esc(t('Set limit'))}</button>
+          <button type="button" class="btn btn-sm btn-danger" data-inst-del="${esc(i.install_id)}">${esc(t('Delete'))}</button>
+        </div></td></tr>`;
+    }).join('');
+    return rows
+      ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('Install'))}</th><th>${esc(t('Panel URL'))}</th><th>IP</th><th>${esc(t('Version'))}</th><th>${esc(t('Users'))}</th><th>${esc(t('Last seen'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Actions'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="empty">${esc(t('No free installs'))}</div>`;
+  }
+
+  function fmtLeft(ts) {
+    if (!ts) return '';
+    const s = ts - Math.floor(Date.now() / 1000);
+    if (s <= 0) return t('Expired');
+    const d = Math.floor(s / 86400);
+    return t('{n} days left', { n: d > 0 ? d : 1 });
+  }
+
+  function licLicensedTableHtml(data) {
+    const rows = (data.licenses || []).map((l) => {
+      const inst = l.install || null;
+      const self = inst && inst.install_id === data.self_install_id;
+      const server = inst
+        ? `<b>${esc(inst.hostname || '—')}</b> ${self ? `<span class="badge green">${esc(t('This server'))}</span>` : ''}
+            <div class="small muted">${inst.panel_url ? `<a href="${esc(inst.panel_url)}" target="_blank" rel="noopener" class="mono">${esc(inst.panel_url)}</a>` : '—'}</div>
+            <div class="small muted">${esc(inst.install_id)} · ${inst.user_count} ${esc(t('users'))} · ${inst.version ? 'v' + esc(inst.version) : ''}</div>`
+        : (l.bound_install_id ? `<span class="small mono">${esc(l.bound_install_id)}</span>` : `<span class="muted small">${esc(t('Not activated yet'))}</span>`);
+      const dur = l.lifetime ? `<span class="badge amber">${esc(t('Lifetime'))}</span>` : esc(t('{n} months', { n: l.months || 1 }));
+      const exp = l.lifetime ? t('Never') : (l.state === 'unused' ? `<span class="muted small">${esc(t('Starts on activation'))}</span>` : `${fmtDate(l.expires_at)}<div class="small muted">${esc(fmtLeft(l.expires_at))}</div>`);
+      const ip = l.bound_ip ? `<span class="mono small">${esc(l.bound_ip)}</span>` : (inst && inst.ip ? `<span class="mono small">${esc(inst.ip)}</span>` : '—');
+      return `<tr>
+        <td><span class="mono small">${esc(l.key)}</span> <button type="button" class="btn btn-sm" data-copy="${esc(l.key)}">${esc(t('Copy'))}</button>
+          <div class="small muted">#${l.id}${l.activations ? ` · ${l.activations}×` : ''}</div></td>
+        <td class="small">${l.note ? esc(l.note) : '<span class="muted">—</span>'}</td>
+        <td class="small nowrap">${dur}</td>
+        <td>${licStateBadge(l.state)}${l.enabled ? '' : ' ' + badge('red', t('Disabled'))}</td>
+        <td class="small">${ip}</td>
+        <td class="small">${server}</td>
+        <td class="small nowrap">${exp}</td>
+        <td><div class="row">
+          ${l.bound_install_id ? `<button type="button" class="btn btn-sm" data-lic-act="release" data-id="${l.id}">${esc(t('Release'))}</button>` : ''}
+          ${l.bound_install_id && !l.lifetime ? `<button type="button" class="btn btn-sm" data-lic-extend="${l.id}">${esc(t('Extend'))}</button>` : ''}
+          <button type="button" class="btn btn-sm" data-lic-act="${l.enabled ? 'disable' : 'enable'}" data-id="${l.id}">${esc(t(l.enabled ? 'Disable' : 'Enable'))}</button>
+          <button type="button" class="btn btn-sm btn-danger" data-lic-del="${l.id}">${esc(t('Delete'))}</button>
+        </div></td></tr>`;
+    }).join('');
+    return rows
+      ? `<div class="table-wrap"><table><thead><tr><th>${esc(t('License key'))}</th><th>${esc(t('Note'))}</th><th>${esc(t('Duration'))}</th><th>${esc(t('Status'))}</th><th>${esc(t('Activated IP'))}</th><th>${esc(t('Server'))}</th><th>${esc(t('Expiry'))}</th><th>${esc(t('Actions'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<div class="empty">${esc(t('No licenses yet'))}</div>`;
+  }
+
+  function licAdminLockedHtml() {
+    return `<div class="card lic-lock"><div class="lic-lock-head"><div class="lic-emblem small">🔒</div>
+        <div><h3>${esc(t('License management'))}</h3><p class="small muted">${esc(t('Enter the license admin password to manage installs and licenses.'))}</p></div></div>
+      <form id="lic-admin-login" class="lic-lock-form" autocomplete="off">
+        <div class="field"><label>${esc(t('Admin password'))}</label><input type="password" id="lic-admin-pw" name="password" required autocomplete="off"></div>
+        <button type="submit" class="btn btn-primary">${esc(t('Unlock'))}</button>
+        <div class="err" id="lic-admin-err"></div>
+      </form></div>`;
+  }
+
+  function licAdminHtml(data) {
+    const tab = S.licTab || 'free';
+    const tabs = [['free', 'Free installs'], ['licensed', 'Licensed']];
+    const body = tab === 'licensed' ? licLicensedTableHtml(data) : licFreeTableHtml(data);
+    return `<div class="card lic-admin-head">
+        <div class="spread">
+          <div><h3 style="margin-bottom:4px">${esc(t('License management'))}</h3>
+            <p class="small muted" style="margin:0">${esc(t('Manage trial installations, issue licenses and control activation on the license server.'))}</p></div>
+          <div class="row">
+            <button type="button" class="btn btn-sm" id="lic-refresh">${esc(t('Refresh'))}</button>
+            <button type="button" class="btn btn-sm" id="lic-settings">${esc(t('Settings'))}</button>
+            <button type="button" class="btn btn-sm" id="lic-pw">${esc(t('Change admin password'))}</button>
+            <button type="button" class="btn btn-sm" id="lic-lock">${esc(t('Lock'))}</button>
+          </div>
+        </div>
+      </div>
+      ${licStatsHtml(data.stats || {})}
+      <div class="card">
+        <div class="spread mb">
+          <div class="tabs" style="margin-bottom:0">${tabs.map(([id, label]) => `<button type="button" data-lict="${id}" class="${tab === id ? 'active' : ''}">${esc(t(label))}</button>`).join('')}</div>
+          ${tab === 'licensed' ? `<button type="button" class="btn btn-primary btn-sm" id="lic-new">＋ ${esc(t('New license'))}</button>` : ''}
+        </div>
+        ${body}
+      </div>`;
+  }
+
+  PAGES.license = async (el) => {
+    if (!isOwner()) { el.innerHTML = `<div class="card"><div class="err">${esc(t('Only the owner account can access licensing.'))}</div></div>`; return; }
+    const lic = await api('GET', '/api/license');
+    let admin = null, locked = false;
+    try { admin = await api('GET', '/api/license/admin/data'); } catch (e) {
+      if (e.data && e.data.code === 'license_admin_locked') locked = true; else throw e;
+    }
+    el.innerHTML = `<div class="page-head"><div><h2>${esc(t('License'))}</h2><p>${esc(S.state.sub_title || 'SpeedVPN')} · ${esc(t('License status'))}</p></div></div>
+      ${licHeroHtml(lic)}
+      <div class="mt">${licActivateHtml(lic)}</div>
+      <div class="mt">${admin ? licAdminHtml(admin) : (locked ? licAdminLockedHtml() : '')}</div>`;
+
+    const reload = async () => { await refreshState(); await showPage(); };
+    const handleAdminErr = async (ex) => {
+      if (ex && ex.data && ex.data.code === 'license_admin_locked') { toast(t('Admin session expired. Enter the password again.'), 'err'); await showPage(); }
+      else toast((ex && ex.message) || String(ex), 'err');
+    };
+
+    const checkBtn = $('#lic-check', el);
+    if (checkBtn) checkBtn.onclick = async () => {
+      checkBtn.disabled = true;
+      try {
+        const r = await api('POST', '/api/license/check', {});
+        toast(r && r.license && r.license.checked_ok ? t('Checked') : t('Could not reach the license server.'), r && r.license && r.license.checked_ok ? 'ok' : 'err');
+        await reload();
+      } catch (ex) { toast(ex.message, 'err'); checkBtn.disabled = false; }
+    };
+    const removeBtn = $('#lic-remove', el);
+    if (removeBtn) removeBtn.onclick = () => confirmAction(t('Remove key'), t('Remove the license key from this panel? The server will return to trial mode.'), t('Remove key'), async () => {
+      await api('DELETE', '/api/license'); toast(t('License key removed.')); await reload();
+    });
+
+    const form = $('#lic-form', el);
+    if (form) form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = (form.elements.key.value || '').trim();
+      const errEl = $('#lic-err', el); errEl.textContent = '';
+      if (!key) { errEl.textContent = t('License key is required'); return; }
+      const btn = $('#lic-submit', el); btn.disabled = true;
+      try {
+        const r = await api('PUT', '/api/license', { key });
+        toast(r && r.pending ? t('Saved. The key will be verified when the license server is reachable.') : t('Key activated successfully.'));
+        await reload();
+      } catch (ex) {
+        const st = ex.data && ex.data.status;
+        if (st) {
+          const info = Object.assign({}, (ex.data && ex.data.license) || {});
+          info.status = st;
+          info.contact = (ex.data && ex.data.contact) || info.contact || {};
+          openLicenseGateModal(info, 'license_' + st);
+          btn.disabled = false;
+        } else {
+          errEl.textContent = ex.message === 'license key is required' ? t('License key is required') : ex.message;
+          btn.disabled = false;
+        }
+      }
+    });
+
+    const loginForm = $('#lic-admin-login', el);
+    if (loginForm) loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('#lic-admin-err', el); err.textContent = '';
+      const btn = loginForm.querySelector('button[type=submit]'); btn.disabled = true;
+      try {
+        await api('POST', '/api/license/admin/login', { password: loginForm.elements.password.value || '' });
+        toast(t('Unlocked'));
+        await showPage();
+      } catch (ex) {
+        err.textContent = ex.status === 401 || /incorrect/i.test(ex.message || '') ? t('Incorrect admin password') : ex.message;
+        btn.disabled = false;
+      }
+    });
+
+    const refreshBtn = $('#lic-refresh', el); if (refreshBtn) refreshBtn.onclick = () => showPage();
+    const lockBtn = $('#lic-lock', el); if (lockBtn) lockBtn.onclick = async () => {
+      try { await api('POST', '/api/license/admin/logout', {}); } catch (e) { /* ignore */ }
+      toast(t('Locked')); await showPage();
+    };
+    const newBtn = $('#lic-new', el); if (newBtn) newBtn.onclick = () => openNewLicenseModal(reload);
+    const settingsBtn = $('#lic-settings', el); if (settingsBtn) settingsBtn.onclick = () => openLicenseSettingsModal((admin && admin.settings) || {}, reload);
+    const pwBtn = $('#lic-pw', el); if (pwBtn) pwBtn.onclick = () => openLicensePasswordModal(reload);
+    $$('[data-lict]', el).forEach((b) => { b.onclick = () => { S.licTab = b.dataset.lict; showPage(); }; });
+
+    // Free installs actions
+    $$('[data-inst-act]', el).forEach((b) => {
+      b.onclick = async () => {
+        const id = b.dataset.id, act = b.dataset.instAct;
+        const doIt = async () => {
+          try { await api('POST', '/api/license/admin/install', { install_id: id, action: act }); toast(t('Done')); await reload(); }
+          catch (ex) { await handleAdminErr(ex); }
+        };
+        if (act === 'block') confirmAction(t('Block installation'), t('Blocked installations cannot add users or activate licenses until unblocked.'), t('Block'), doIt);
+        else doIt();
+      };
+    });
+    $$('[data-inst-limit]', el).forEach((b) => {
+      b.onclick = () => {
+        const id = b.dataset.instLimit; const cur = parseInt(b.dataset.limit || '0', 10) || 0;
+        modal({
+          title: t('Set trial limit'),
+          body: fNum('limit', 'Trial limit', cur, 'min="0" max="100000" required') + `<p class="small muted">${esc(t('Use 0 to use the default trial limit.'))}</p>`,
+          onSubmit: async (fd) => {
+            try {
+              await api('POST', '/api/license/admin/install', { install_id: id, action: 'set_limit', limit: Math.max(0, fdNum(fd, 'limit')) });
+              toast(t('Saved')); await reload();
+            } catch (ex) { if (ex.data && ex.data.code === 'license_admin_locked') { toast(t('Admin session expired. Enter the password again.'), 'err'); await showPage(); return; } throw ex; }
+          },
+        });
+      };
+    });
+    $$('[data-inst-del]', el).forEach((b) => {
+      b.onclick = () => confirmAction(t('Delete installation'), t('Deleting the installation frees its license. Continue?'), t('Yes, delete'), async () => {
+        try { await api('POST', '/api/license/admin/install', { install_id: b.dataset.instDel, action: 'delete' }); toast(t('Deleted')); await reload(); }
+        catch (ex) { await handleAdminErr(ex); }
+      });
+    });
+
+    // Licenses actions
+    $$('[data-lic-act]', el).forEach((b) => {
+      b.onclick = () => {
+        const id = parseInt(b.dataset.id, 10) || 0, act = b.dataset.licAct;
+        const doIt = async () => {
+          try { await api('POST', '/api/license/admin/license', { id, action: act }); toast(t('Done')); await reload(); }
+          catch (ex) { await handleAdminErr(ex); }
+        };
+        if (act === 'release') confirmAction(t('Release license'), t('The current server will be disconnected from this license and you can activate it on another server.'), t('Release'), doIt);
+        else doIt();
+      };
+    });
+    $$('[data-lic-extend]', el).forEach((b) => {
+      b.onclick = () => {
+        const id = parseInt(b.dataset.licExtend, 10) || 0;
+        modal({
+          title: t('Extend license'),
+          body: fSelect('months', 'Extend (months)', monthOptions().filter(([v]) => v !== 'lifetime'), '1'),
+          submit: t('Extend'),
+          onSubmit: async (fd) => {
+            try {
+              await api('POST', '/api/license/admin/license', { id, action: 'extend', months: parseInt(fdGet(fd, 'months'), 10) || 1 });
+              toast(t('Done')); await reload();
+            } catch (ex) { if (ex.data && ex.data.code === 'license_admin_locked') { toast(t('Admin session expired. Enter the password again.'), 'err'); await showPage(); return; } throw ex; }
+          },
+        });
+      };
+    });
+    $$('[data-lic-del]', el).forEach((b) => {
+      b.onclick = () => confirmAction(t('Delete license'), t('Delete this license? A server using it will return to trial mode.'), t('Yes, delete'), async () => {
+        try { await api('POST', '/api/license/admin/license', { id: parseInt(b.dataset.licDel, 10) || 0, action: 'delete' }); toast(t('Deleted')); await reload(); }
+        catch (ex) { await handleAdminErr(ex); }
+      });
     });
   };
 
